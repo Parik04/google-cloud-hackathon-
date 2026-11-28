@@ -1,0 +1,104 @@
+.hero-illustration {
+  position: relative;
+  isolation: isolate;
+  --orbit-track: light-dark(#5140b8, #c0aeff);
+  --orbit-glow: light-dark(#ae94ed, #9871f8);
+  --orbit-highlight: light-dark(#3c25eb, #fff);
+}
+
+.hero-illustration__image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.hero-orbit {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  fill: none;
+}
+
+.hero-orbit--rear {
+  z-index: 0;
+}
+
+.hero-orbit--front {
+  z-index: 2;
+}
+
+.hero-orbit__track {
+  stroke: var(--orbit-track);
+  stroke-width: 3.5;
+  stroke-opacity: 0.78;
+  filter: drop-shadow(0 0 5px var(--orbit-glow));
+}
+
+.hero-orbit__highlight {
+  stroke-linecap: round;
+  stroke-dashoffset: var(--orbit-start);
+}
+
+.hero-orbit__halo {
+  --orbit-start: -19px;
+  stroke: var(--orbit-glow);
+  stroke-width: 8;
+  stroke-dasharray: 14 86;
+  filter: blur(5px);
+}
+
+.hero-orbit__core {
+  --orbit-start: -22px;
+  stroke: var(--orbit-highlight);
+  stroke-width: 4.25;
+  stroke-dasharray: 8 92;
+}
+
+.hero-illustration__orbit-control {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: 8%;
+  inset-block-end: 3%;
+  display: none;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--artha-accent) 28%, transparent);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--artha-surface) 74%, transparent);
+  color: var(--artha-text-secondary);
+  cursor: pointer;
+}
+
+.hero-illustration__orbit-control:is(:hover, :focus-visible) {
+  color: var(--artha-text);
+  background: var(--artha-surface);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-orbit__highlight {
+    animation: artha-orbit-highlight 20s linear infinite;
+  }
+
+  .hero-illustration[data-orbit-paused='true'] .hero-orbit__highlight {
+    animation-play-state: paused;
+  }
+
+  .hero-illustration__orbit-control {
+    display: grid;
+  }
+}
+
+@keyframes artha-orbit-highlight {
+  from {
+    stroke-dashoffset: var(--orbit-start);
+  }
+
+  to {
+    stroke-dashoffset: calc(var(--orbit-start) - 100px);
+  }
+}
