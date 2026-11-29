@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent } from 'react'
 import { BarChart3, CircleDollarSign, Lightbulb } from 'lucide-react'
-import { Link, Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { ButtonLink } from '../components/Button'
 import { DashboardCharts } from '../components/DashboardCharts'
 import { DashboardTransactions } from '../components/DashboardTransactions'
@@ -49,7 +49,7 @@ function InsightsPanel({ aggregate }: { aggregate: Aggregates }) {
   )
 }
 
-function SpendingDashboard({ statement, transactions, goal }: { statement: StatementResult; transactions: Transaction[]; goal: boolean }) {
+function SpendingDashboard({ statement, transactions }: { statement: StatementResult; transactions: Transaction[] }) {
   const { categorization, dashboardRange, setDashboardRange } = useStatementFlow()
   const [tab, setTab] = useState<(typeof tabs)[number]>('Overview')
   const [customRange, setCustomRange] = useState(Boolean(dashboardRange.start || dashboardRange.end))
@@ -93,18 +93,6 @@ function SpendingDashboard({ statement, transactions, goal }: { statement: State
       writing.current = false
       setBusy(false)
     }
-  }
-
-  if (goal) {
-    return (
-      <StatementReviewLayout title="Financial goal" heading="Create my financial plan" intro="Your selected statement totals are ready for goal selection.">
-        <div className="statement-import__panel dashboard__glass">
-          <p>{rows.length.toLocaleString()} transactions in the selected dates · {aggregate.currency}</p>
-          <p className="financial-data text-muted">Net cash flow {signedMoney.format(summary.net)}</p>
-        </div>
-        <Link to="/dashboard" className="statement-review__back mt-6">← Back to dashboard</Link>
-      </StatementReviewLayout>
-    )
   }
 
   const cards = [
@@ -153,10 +141,10 @@ function SpendingDashboard({ statement, transactions, goal }: { statement: State
   )
 }
 
-export function DashboardPage({ goal = false }: { goal?: boolean }) {
+export function DashboardPage() {
   const { result, categorization } = useStatementFlow()
   const state = useSyncExternalStore(categorization.subscribe, categorization.getSnapshot)
   if (!result) return <Navigate to="/import" replace />
   if (state.status !== 'complete' || state.statement !== result) return <Navigate to="/categorize" replace />
-  return <SpendingDashboard statement={result} transactions={state.transactions} goal={goal} />
+  return <SpendingDashboard statement={result} transactions={state.transactions} />
 }
