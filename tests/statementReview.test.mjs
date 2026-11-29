@@ -73,3 +73,15 @@ test('resolves an optional custom currency column into the existing contract', a
   assert.equal(mapping.currency, 'EUR')
   assert(!Object.hasOwn(mapping, 'currencyColumn'))
 })
+
+test('requires confirmation of a selected ambiguous currency column but allows leaving it unmapped', async () => {
+  const { csv, assess } = await review('Date,Description,Amount,Currency,Currency Code\n2026-11-01,Fictional,-415.00,INR,INR')
+  assert(assess().uncertain.has('currencyColumn'))
+  const { errors, uncertain, mapping } = assess({ currencyColumn: '' })
+  assert.deepEqual(errors, {})
+  assert.equal(uncertain.size, 0)
+  assert.equal(mapMockCsv(csv, mapping, 1).length, 1)
+
+  const mixed = await review('Date,Description,Amount,Currency,Currency Code\n2026-11-01,Fictional,-415.00,INR,EUR')
+  assert.match(mixed.assess({ currencyColumn: '' }).errors.currency, /multiple currencies/)
+})

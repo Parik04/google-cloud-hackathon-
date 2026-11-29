@@ -79,7 +79,7 @@ export function assessStatement(csv: Csv, preview: ImportPreview, selection: Rev
       errors[field] = 'This column is already used for another field.'
     }
     const role = field === 'currencyColumn' ? 'currency' : field
-    if (matchingMockHeaders(headers, role).length > 1) confirm(field)
+    if ((field !== 'currencyColumn' || current) && matchingMockHeaders(headers, role).length > 1) confirm(field)
   }
   if (matchingMockHeaders(headers, 'amount').length > 0
     && (matchingMockHeaders(headers, 'debit').length > 0 || matchingMockHeaders(headers, 'credit').length > 0)) {

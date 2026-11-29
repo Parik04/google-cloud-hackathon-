@@ -1,0 +1,139 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Lock } from 'lucide-react'
+import { Link, Navigate, useBeforeUnload, useBlocker, useNavigate } from 'react-router-dom'
+import { Button, ButtonLink } from '../components/Button'
+import { GlassPetalProgress } from '../components/GlassPetalProgress'
+import { RecentTransactions } from '../components/RecentTransactions'
+import { StatementReviewLayout } from '../components/StatementReviewLayout'
+import { useStatementFlow } from '../hooks/useStatementFlow'
+import type { StatementResult } from '../hooks/useStatementFlow'
+import type { Transaction } from '../types'
+import './CategorizationPage.css'
+
+const simulated = import.meta.env.VITE_USE_MOCK !== 'false'
+const emptyFeed: Transaction[] = []
+
+function LeaveCategorizationDialog({ backLabel, onKeep, onLeave }: {
+  backLabel: string
+  onKeep: () => void
+  onLeave: () => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const keep = useRef<HTMLButtonElement>(null)
+
+  useLayoutEffect(() => {
+    const modal = dialog.current
+    modal?.showModal()
+    keep.current?.focus()
+    return () => { modal?.close() }
+  }, [])
+
+  return (
+    <dialog
+      ref={dialog}
+      className="statement-import__panel categorization__dialog"
+      aria-labelledby="leave-categorization-heading"
+      aria-describedby="leave-categorization-description"
+      onCancel={(event) => { event.preventDefault(); onKeep() }}
+    >
+      <h2 id="leave-categorization-heading" className="statement-import__panel-heading">Leave categorization?</h2>
+      <p id="leave-categorization-description" className="text-muted">
+        Your current analysis will be discarded. Processing may continue briefly in the background.
+      </p>
+      <div className="categorization__dialog-actions">
+        <Button ref={keep} onClick={onKeep} className="statement-review__primary">Keep processing</Button>
+        <Button variant="secondary" onClick={onLeave}>{backLabel}</Button>
+      </div>
+    </dialog>
+  )
+}
+
+export function CategorizationPage() {
+  const { result } = useStatementFlow()
+  return result ? <CategorizationScreen statement={result} /> : <Navigate to="/import" replace />
+}
+
+function CategorizationScreen({ statement }: { statement: StatementResult }) {
+  const { categorization } = useStatementFlow()
+  const navigate = useNavigate()
+  const backTo = statement.source === 'sample' ? '/import' : '/mapping'
+  const backLabel = statement.source === 'sample' ? 'Back to upload' : 'Back to mapping'
+  const approvedBack = useRef(false)
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => (
+    categorization.isRunning(statement)
+    && currentLocation.pathname !== nextLocation.pathname
+    && !(approvedBack.current && nextLocation.pathname === backTo)
+  ))
+  useBeforeUnload(useCallback((event) => {
+    if (!categorization.isRunning(statement)) return
+    event.preventDefault()
+    event.returnValue = true
+  }, [categorization, statement]))
+  const snapshot = useSyncExternalStore(categorization.subscribe, categorization.getSnapshot)
+  const state = snapshot.status !== 'idle' && snapshot.statement === statement ? snapshot : null
+  const complete = state?.status === 'complete'
+  const error = state?.status === 'error' ? state.message : ''
+  const [celebrated, setCelebrated] = useState(complete ? statement : null)
+  const settle = useCallback(() => setCelebrated(statement), [statement])
+  const settled = celebrated === statement
+  const observed = state?.status === 'running' || state?.status === 'complete' ? state : null
+  const done = observed?.done ?? 0
+  const total = observed?.total ?? statement.transactions.length
+  const percentage = complete ? 100 : total ? Math.floor(done / total * 100) : 0
+
+  useEffect(() => { categorization.run(statement) }, [categorization, statement])
+
+  function leave() {
+    if (blocker.state !== 'blocked') return
+    if (blocker.location.pathname === backTo && !blocker.location.search) {
+      blocker.proceed()
+      return
+    }
+    // A blocked wordmark click or history entry may point elsewhere. Use the back destination named in the dialog.
+    blocker.reset()
+    approvedBack.current = true
+    void navigate(backTo, { replace: true })
+    approvedBack.current = false
+  }
+
+  return (
+    <StatementReviewLayout
+      title="Transaction categorization"
+      heading="Making sense of your spending."
+      intro="We're organizing your transactions into meaningful categories."
+    >
+      <div className="statement-import__panel statement-review__panel categorization__panel">
+        <section className="categorization__progress" aria-label="Categorization progress">
+          <GlassPetalProgress percentage={percentage} complete={complete} settled={settled} onSettled={settle} />
+          <p className="categorization__count financial-data">{done} of {total} transactions processed</p>
+          <p className="categorization__status text-muted" role="status">
+            {complete ? 'Categorization complete' : error ? '' : 'Organizing your spending…'}
+          </p>
+          {error && (
+            <div className="categorization__retry">
+              <p role="alert">{error}</p>
+              <Button variant="secondary" onClick={() => categorization.run(statement, true)}>Try again</Button>
+            </div>
+          )}
+        </section>
+        <RecentTransactions transactions={observed?.recent ?? emptyFeed} />
+      </div>
+      <nav className="statement-review__actions" aria-label="Categorization navigation">
+        <Link className="statement-review__back" to={backTo} replace>← {backLabel}</Link>
+        {complete && settled && (
+          <ButtonLink to="/dashboard" className="statement-review__primary">Explore my spending →</ButtonLink>
+        )}
+      </nav>
+      <div className="categorization__footer">
+        <p className="categorization__privacy text-muted">
+          <Lock size={14} aria-hidden="true" />
+          <span>Processing securely on your device.</span>
+        </p>
+        {simulated && <p className="categorization__simulation text-muted">Simulated categorization</p>}
+      </div>
+      {blocker.state === 'blocked' && (
+        <LeaveCategorizationDialog backLabel={backLabel} onKeep={blocker.reset} onLeave={leave} />
+      )}
+    </StatementReviewLayout>
+  )
+}

@@ -21,10 +21,10 @@ export function ImportPreviewIndicator({
   return (
     <span className="preview-indicator" data-phase={phase} data-imported={successMessage === 'Statement ready for analysis'}>
       <span className="preview-indicator__label">
-        <span className="preview-indicator__loading">Loading</span>
+        <span className="preview-indicator__loading" aria-hidden={phase === 'ready'}>Loading</span>
         <span className="preview-indicator__ready">{phase === 'ready' ? successMessage : ''}</span>
       </span>
-      <svg className="preview-indicator__icon" width="16" height="16" viewBox="0 0 16 16" focusable="false">
+      <svg className="preview-indicator__icon" width="16" height="16" viewBox="0 0 16 16" focusable="false" aria-hidden="true">
         <g className="preview-indicator__brake">
           <g className="preview-indicator__spin">
             <circle className="preview-indicator__ring" cx="8" cy="8" r="6.5" pathLength="100" />

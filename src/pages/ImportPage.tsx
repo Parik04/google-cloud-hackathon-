@@ -23,13 +23,10 @@ export function ImportPage() {
   const autoSampleKey = useRef<string | null>(null)
   const { key, search } = useLocation()
   const navigate = useNavigate()
-  const { clear, setDraft, setResult } = useStatementFlow()
-  const { state, previewFiles, previewSample } = useImportPreview(clear)
+  const { clear, setDraft, setResult, categorization } = useStatementFlow()
+  const { state, previewFiles, previewSample } = useImportPreview(clear, categorization.afterPendingWork)
   const busy = state.status === 'loading'
   const successMessage = state.status === 'ready' && state.result ? 'Statement ready for analysis' : 'Preview ready'
-  const statusMessage = busy
-    ? 'Loading'
-    : state.status === 'ready' ? successMessage : ''
 
   useEffect(() => { clear() }, [clear])
 
@@ -37,6 +34,7 @@ export function ImportPage() {
     if (state.status !== 'ready') return
     if (state.result) {
       setResult(state.result)
+      void navigate('/categorize', { replace: true })
       return
     }
     setDraft(state.draft)
@@ -170,17 +168,16 @@ export function ImportPage() {
           <span>Your finances stay yours.</span>
         </p>
 
-        <p role="status" className="sr-only">{statusMessage}</p>
-        {(busy || state.status === 'ready') && (
-          <p className="statement-import__feedback text-muted" aria-hidden="true">
+        <p role="status" className="statement-import__feedback text-muted">
+          {(busy || state.status === 'ready') && (
             <ImportPreviewIndicator
               key={state.requestId}
               phase={state.status}
               successMessage={successMessage}
               onComplete={finishPreview}
             />
-          </p>
-        )}
+          )}
+        </p>
         <p role="alert" className="statement-import__feedback statement-import__feedback--error">
           {state.status === 'error' ? state.message : ''}
         </p>

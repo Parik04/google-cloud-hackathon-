@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { StatementReviewLayout } from '../components/StatementReviewLayout'
 import { useStatementFlow } from '../hooks/useStatementFlow'
@@ -93,7 +93,8 @@ export function StatementMappingPage() {
 }
 
 function MappingForm({ draft }: { draft: StatementDraft }) {
-  const { setDraft, result, setResult } = useStatementFlow()
+  const { setDraft, setResult, categorization } = useStatementFlow()
+  const navigate = useNavigate()
   const { preview, csv, selection, file } = draft
   const assessment = useMemo(() => assessStatement(csv, preview, selection), [csv, preview, selection])
   const columns = activeColumns(selection)
@@ -101,9 +102,9 @@ function MappingForm({ draft }: { draft: StatementDraft }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [apiError, setApiError] = useState(draft.message ?? '')
-  const [currencyColumnOpen, setCurrencyColumnOpen] = useState<boolean | null>(null)
   const hasLikelyCurrencyColumn = matchingMockHeaders(preview.headers, 'currency').length > 0
-  const showCurrencyColumn = Boolean(selection.currencyColumn) || (currencyColumnOpen ?? hasLikelyCurrencyColumn)
+  const showCurrencyColumn = Boolean(selection.currencyColumn) || (draft.currencyColumnOpen ?? hasLikelyCurrencyColumn)
+  const focusCurrencyColumn = useRef(false)
   const inProgress = useRef(false)
   const mounted = useRef(false)
 
@@ -113,14 +114,20 @@ function MappingForm({ draft }: { draft: StatementDraft }) {
   }, [])
 
   useEffect(() => {
-    if (currencyColumnOpen) document.getElementById('mapping-currencyColumn')?.focus()
-  }, [currencyColumnOpen])
+    if (!showCurrencyColumn || !focusCurrencyColumn.current) return
+    focusCurrencyColumn.current = false
+    document.getElementById('mapping-currencyColumn')?.focus()
+  }, [showCurrencyColumn])
+
+  function toggleCurrencyColumn() {
+    focusCurrencyColumn.current = !showCurrencyColumn
+    setDraft((current) => current && { ...current, currencyColumnOpen: !showCurrencyColumn })
+  }
 
   function update(field: ReviewField, value: string) {
     setMessage('')
     setApiError('')
     setResult(null)
-    if (field === 'currencyColumn' && !value) setCurrencyColumnOpen(true)
     setDraft((current) => {
       if (!current) return current
       const confirmed = { ...current.selection.confirmed, [field]: true as const }
@@ -133,7 +140,10 @@ function MappingForm({ draft }: { draft: StatementDraft }) {
         return { ...current, message: undefined, selection: { ...current.selection, currency: value, currencyColumn: '', confirmed } }
       }
       const next: ReviewSelection = { ...current.selection, [field]: value, confirmed }
-      return { ...current, message: undefined, selection: next }
+      return {
+        ...current, message: undefined, selection: next,
+        currencyColumnOpen: field === 'currencyColumn' && !value ? true : current.currencyColumnOpen,
+      }
     })
   }
 
@@ -194,7 +204,7 @@ function MappingForm({ draft }: { draft: StatementDraft }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (inProgress.current || result) return
+    if (inProgress.current) return
     setAttempted(true)
     setApiError('')
     const firstError = Object.keys(assessment.errors)[0]
@@ -214,8 +224,11 @@ function MappingForm({ draft }: { draft: StatementDraft }) {
     setBusy(true)
     inProgress.current = true
     try {
-      const transactions = await api.importWithMapping(file, assessment.mapping)
-      if (mounted.current) setResult({ mapping: assessment.mapping, transactions })
+      const transactions = await categorization.afterPendingWork(() => api.importWithMapping(file, assessment.mapping))
+      if (mounted.current) {
+        setResult({ source: draft.source, mapping: assessment.mapping, transactions })
+        void navigate('/categorize')
+      }
     } catch (error) {
       if (mounted.current) setApiError(error instanceof Error && error.message ? error.message : 'Could not import the statement. Try again.')
     } finally {
@@ -289,7 +302,7 @@ function MappingForm({ draft }: { draft: StatementDraft }) {
                   className="statement-mapping__currency-trigger"
                   aria-controls="mapping-currency-column-options"
                   aria-expanded={showCurrencyColumn}
-                  onClick={() => setCurrencyColumnOpen(!showCurrencyColumn)}
+                  onClick={toggleCurrencyColumn}
                 >
                   {showCurrencyColumn ? 'Hide currency column' : 'Use a currency column'}
                 </button>
@@ -301,12 +314,12 @@ function MappingForm({ draft }: { draft: StatementDraft }) {
           <Link to="/preview" className="statement-review__back" aria-disabled={busy} onClick={(event) => { if (busy) event.preventDefault() }}>
             ← Back to preview
           </Link>
-          <Button type="submit" className="statement-review__primary" disabled={busy || Boolean(result)}>
+          <Button type="submit" className="statement-review__primary" disabled={busy}>
             Analyze my spending →
           </Button>
         </div>
         <p className="statement-review__feedback text-muted" role="status">
-          {busy ? 'Importing statement…' : result ? 'Statement ready for analysis.' : message}
+          {busy ? 'Importing statement…' : message}
         </p>
         <p className="statement-review__feedback is-error" role="alert">{apiError}</p>
       </form>

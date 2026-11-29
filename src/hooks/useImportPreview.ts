@@ -3,21 +3,21 @@ import { api } from '../services/api'
 import { readMockCsv } from '../services/mockCsv'
 import { createMockSampleFile } from '../services/mockSample'
 import { assessStatement, createReviewSelection } from '../services/statementReview'
-import type { StatementDraft, StatementResult } from './useStatementFlow'
+import type { Categorization } from '../services/categorization'
+import type { StatementDraft, StatementResult, StatementSource } from './useStatementFlow'
 
-type PreviewSource = 'file' | 'sample'
 type PreviewState =
   | { status: 'idle' }
   | { status: 'loading'; requestId: number }
   | { status: 'error'; message: string }
-  | { status: 'ready'; requestId: number; source: PreviewSource; draft: StatementDraft; result?: StatementResult }
+  | { status: 'ready'; requestId: number; source: StatementSource; draft: StatementDraft; result?: StatementResult }
 
-export function useImportPreview(onStart: () => void) {
+export function useImportPreview(onStart: () => void, afterPendingWork: Categorization['afterPendingWork']) {
   const [state, setState] = useState<PreviewState>({ status: 'idle' })
   const pending = useRef(false)
   const nextRequestId = useRef(0)
 
-  const previewFiles = useCallback(async (files: File[], source: PreviewSource = 'file') => {
+  const previewFiles = useCallback(async (files: File[], source: StatementSource = 'file') => {
     if (pending.current || files.length === 0) return
     onStart()
 
@@ -43,14 +43,14 @@ export function useImportPreview(onStart: () => void) {
       const preview = await api.previewImport(file)
       const csv = await readMockCsv(file)
       const selection = createReviewSelection(preview)
-      const draft: StatementDraft = { file, csv, preview, selection }
+      const draft: StatementDraft = { source, file, csv, preview, selection }
       let result: StatementResult | undefined
       if (source === 'sample') {
         const assessment = assessStatement(csv, preview, selection)
         if (!preview.warnings.length && !Object.keys(assessment.errors).length && !assessment.uncertain.size) {
           try {
-            const transactions = await api.importWithMapping(file, assessment.mapping)
-            result = { mapping: assessment.mapping, transactions }
+            const transactions = await afterPendingWork(() => api.importWithMapping(file, assessment.mapping))
+            result = { source, mapping: assessment.mapping, transactions }
           } catch {
             draft.message = 'Automatic import could not finish. Review the mapping and try again.'
           }
@@ -65,7 +65,7 @@ export function useImportPreview(onStart: () => void) {
     } finally {
       pending.current = false
     }
-  }, [onStart])
+  }, [afterPendingWork, onStart])
 
   const previewSample = useCallback(() => previewFiles([createMockSampleFile()], 'sample'), [previewFiles])
 

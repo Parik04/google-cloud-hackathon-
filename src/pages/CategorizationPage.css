@@ -1,0 +1,305 @@
+@property --petal-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.categorization__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  justify-items: stretch;
+  padding: clamp(1.25rem, 3.5vw, 2.25rem);
+}
+
+.categorization__progress {
+  min-inline-size: 0;
+  text-align: center;
+}
+
+.categorization__count {
+  color: var(--artha-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.categorization__status {
+  min-block-size: 1.3125rem;
+  margin-block-start: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.categorization__retry {
+  display: grid;
+  justify-items: center;
+  gap: 0.875rem;
+  margin: 0.625rem auto 0;
+  max-inline-size: 31ch;
+  font-size: 0.875rem;
+}
+
+.categorization__footer {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin-block-start: 1.5rem;
+}
+
+.categorization__privacy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+}
+
+.categorization__privacy svg {
+  flex: none;
+}
+
+.categorization__simulation {
+  font-size: 0.8125rem;
+}
+
+.categorization__dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: min(calc(100% - 2rem), 29rem);
+  margin: auto;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  color: var(--artha-text);
+  text-align: start;
+}
+
+.categorization__dialog::backdrop {
+  background: light-dark(
+    color-mix(in srgb, var(--artha-text) 38%, transparent),
+    color-mix(in srgb, var(--artha-background) 72%, transparent)
+  );
+}
+
+.categorization__dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 0.5rem;
+}
+
+.categorization__dialog-actions .statement-review__primary {
+  margin-inline-start: 0;
+}
+
+.glass-petal-progress {
+  --petal-shape: 0;
+  --petal-orb-opacity: clamp(0, calc((var(--petal-shape) - 0.92) * 12.5), 1);
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: min(100%, 15rem);
+  margin-inline: auto;
+}
+
+.glass-petal-progress[data-complete='true'] {
+  --petal-shape: 1;
+}
+
+.glass-petal-progress svg {
+  grid-area: 1 / 1;
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.glass-petal-progress__highlight {
+  stop-color: light-dark(#d6c7ff, #7465f4);
+  stop-opacity: 0.32;
+}
+
+.glass-petal-progress__shade {
+  stop-color: var(--artha-accent);
+  stop-opacity: 0.13;
+}
+
+.glass-petal-progress__spiral {
+  transform-box: view-box;
+  transform-origin: center;
+  transform: rotate(calc(var(--petal-shape) * 138deg));
+  opacity: calc(1 - var(--petal-orb-opacity));
+}
+
+.glass-petal-progress__petal {
+  cy: calc(87px + 41px * var(--petal-shape));
+  rx: calc(36px + 22px * var(--petal-shape));
+  ry: calc(69px - 11px * var(--petal-shape));
+  stroke: var(--artha-accent);
+  stroke-opacity: 0.55;
+  stroke-width: 1.2;
+}
+
+.glass-petal-progress__orb {
+  opacity: var(--petal-orb-opacity);
+  stroke: var(--artha-accent);
+  stroke-opacity: 0.7;
+  stroke-width: 1.2;
+}
+
+.glass-petal-progress__percentage {
+  grid-area: 1 / 1;
+  z-index: 1;
+  padding: 1rem 2rem;
+  background: radial-gradient(ellipse closest-side, var(--artha-surface) 55%, transparent);
+  color: var(--artha-text);
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  font-weight: 650;
+  line-height: 1;
+}
+
+.glass-petal-progress[data-complete='true'] .glass-petal-progress__percentage {
+  opacity: 0;
+}
+
+.glass-petal-progress__tick {
+  visibility: hidden;
+  fill: none;
+  stroke: var(--artha-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glass-petal-progress[data-complete='true'] .glass-petal-progress__tick {
+  visibility: visible;
+}
+
+.recent-transactions {
+  --feed-row-height: 3.25rem;
+  --feed-row-gap: 0.5rem;
+  min-inline-size: 0;
+  padding-inline-start: clamp(1.25rem, 3.5vw, 2.25rem);
+  border-inline-start: 1px solid color-mix(in srgb, var(--artha-text-secondary) 25%, transparent);
+}
+
+.recent-transactions h2 {
+  color: var(--artha-text);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.recent-transactions__feed {
+  position: relative;
+  min-block-size: calc(4 * var(--feed-row-height) + 3 * var(--feed-row-gap));
+  margin-block-start: 1rem;
+}
+
+.recent-transactions__empty {
+  font-size: 0.875rem;
+}
+
+.recent-transactions__list {
+  display: grid;
+  gap: var(--feed-row-gap);
+}
+
+.recent-transactions__row {
+  display: grid;
+  align-content: center;
+  gap: 0.125rem;
+  block-size: var(--feed-row-height);
+  min-inline-size: 0;
+  padding-inline: 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--artha-text-secondary) 25%, transparent);
+  border-radius: var(--radius-control);
+  background: var(--artha-surface);
+}
+
+.recent-transactions__name,
+.recent-transactions__category {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.recent-transactions__name {
+  color: var(--artha-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.recent-transactions__category {
+  color: var(--artha-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.recent-transactions__exit {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .categorization__panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .recent-transactions {
+    padding-inline-start: 0;
+    padding-block-start: 1.25rem;
+    border-inline-start: 0;
+    border-block-start: 1px solid color-mix(in srgb, var(--artha-text-secondary) 25%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glass-petal-progress,
+  .glass-petal-progress[data-complete='true'] {
+    --petal-shape: var(--petal-progress);
+    transition: --petal-progress 270ms ease-out;
+  }
+
+  .glass-petal-progress[data-celebrating='true'] {
+    transition-duration: 440ms;
+  }
+
+  .glass-petal-progress__percentage {
+    transition: opacity 230ms ease-out;
+  }
+
+  .glass-petal-progress[data-celebrating='true'] .glass-petal-progress__tick {
+    stroke-dasharray: 100px;
+    animation: glass-petal-tick 290ms ease-out 440ms backwards;
+  }
+
+  .recent-transactions__list .recent-transactions__row {
+    animation: categorization-feed-enter 180ms ease-out both;
+  }
+
+  .recent-transactions__exit {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .recent-transactions__exit .recent-transactions__row {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(var(--feed-slot) * (var(--feed-row-height) + var(--feed-row-gap)));
+    animation: categorization-feed-exit 160ms ease-in both;
+  }
+}
+
+@keyframes glass-petal-tick {
+  from { visibility: hidden; stroke-dashoffset: 100px; }
+  to { visibility: visible; stroke-dashoffset: 0; }
+}
+
+@keyframes categorization-feed-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes categorization-feed-exit {
+  to { opacity: 0; transform: translateY(-4px); }
+}
