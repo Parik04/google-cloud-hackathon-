@@ -6,7 +6,8 @@ import { DashboardPage } from './pages/DashboardPage'
 import { GoalPage } from './pages/GoalPage'
 import { ImportPage } from './pages/ImportPage'
 import { LandingPage } from './pages/LandingPage'
-import { PlanPlaceholderPage, ReceiptPage } from './pages/ReceiptPage'
+import { PlanPage } from './pages/PlanPage'
+import { ReceiptPage } from './pages/ReceiptPage'
 import { StatementMappingPage } from './pages/StatementMappingPage'
 import { StatementPreviewPage } from './pages/StatementPreviewPage'
 import { api } from './services/api'
@@ -85,7 +86,7 @@ const router = createBrowserRouter([
       { path: '/dashboard', element: <DashboardPage /> },
       { path: '/goal', element: <GoalPage /> },
       { path: '/receipt', element: <ReceiptPage /> },
-      { path: '/plan', element: <PlanPlaceholderPage /> },
+      { path: '/plan', element: <PlanPage /> },
     ],
   },
   { path: '*', element: <LandingPage /> },

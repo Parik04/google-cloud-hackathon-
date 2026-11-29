@@ -161,23 +161,11 @@ function ReceiptScreen({ receipt }: { receipt: PreparedReceipt }) {
   )
 }
 
-export function ReceiptPage({ showPlan = false }: { showPlan?: boolean }) {
-  const { result, categorization, receipt, dashboardRange, planConsent } = useStatementFlow()
+export function ReceiptPage() {
+  const { result, categorization, receipt, dashboardRange } = useStatementFlow()
   const state = useSyncExternalStore(categorization.subscribe, categorization.getSnapshot)
-  const consent = useSyncExternalStore(planConsent.subscribe, planConsent.getSnapshot)
   if (!result) return <Navigate to="/import" replace />
   if (state.status !== 'complete' || state.statement !== result) return <Navigate to="/categorize" replace />
   if (!isCurrentReceipt(receipt, state.transactions, dashboardRange)) return <Navigate to="/goal" replace />
-  if (!showPlan) return <ReceiptScreen receipt={receipt} />
-  if (consent.status !== 'complete' || consent.receipt !== receipt) return <Navigate to="/receipt" replace />
-
-  return (
-    <StatementReviewLayout title="Financial plan" heading="Your plan is ready." intro="Your financial plan was generated from the receipt you approved.">
-      <Link to="/receipt" className="statement-review__back mt-6">← Back to privacy receipt</Link>
-    </StatementReviewLayout>
-  )
-}
-
-export function PlanPlaceholderPage() {
-  return <ReceiptPage showPlan />
+  return <ReceiptScreen receipt={receipt} />
 }
