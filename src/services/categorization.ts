@@ -83,6 +83,18 @@ export function createCategorization(categorize: PaisaApi['categorize']) {
     })
   }
 
+  function correct(statement: Statement, task: () => Promise<Transaction[]>) {
+    const token = currentRun
+    const stillCurrent = () => currentRun === token && state.status === 'complete' && state.statement === statement
+    return afterPendingWork(async () => {
+      if (!stillCurrent()) return false
+      const transactions = await task()
+      if (!stillCurrent() || state.status !== 'complete') return false
+      publish({ ...state, transactions })
+      return true
+    })
+  }
+
   return {
     subscribe(listener: () => void) {
       listeners.add(listener)
@@ -91,6 +103,7 @@ export function createCategorization(categorize: PaisaApi['categorize']) {
     getSnapshot: () => state,
     isRunning: (statement: Statement) => state.status === 'running' && state.statement === statement,
     afterPendingWork,
+    correct,
     run,
     clear,
   }

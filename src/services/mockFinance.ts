@@ -94,9 +94,9 @@ export function mockInsights(agg: Aggregates): Insight[] {
     .sort((a, b) => b.total - a.total)[0]
   const money = (minor: number) => formatMoney(minor / 100, agg.currency)
   const texts = [
-    `Total income was ${money(income)} and total outflow was ${money(spending)}.`,
+    `Total inflow was ${money(income)} and total outflow was ${money(spending)}.`,
     largest
-      ? `${largest.category.replaceAll('_', ' ')} was the largest spending category at ${money(largest.total)}.`
+      ? `${largest.category.replaceAll('_', ' ')} was the largest outflow category at ${money(largest.total)}.${largest.category === 'other' ? ' Other can include uncategorized outflow.' : ''}`
       : 'The statement has no outgoing transactions.',
     `Subscriptions averaged ${formatMoney(agg.subscriptions.monthlyTotal, agg.currency)} per statement month.`,
   ]

@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import type { Categorization } from '../services/categorization'
+import type { DateRange } from '../services/dashboard'
 import type { Csv } from '../services/mockCsv'
 import type { ReviewSelection } from '../services/statementReview'
 import type { ColumnMapping, ImportPreview, Transaction } from '../types'
@@ -30,6 +31,8 @@ export type StatementFlow = {
   setResult: Dispatch<SetStateAction<StatementResult | null>>
   clear: () => void
   categorization: Categorization
+  dashboardRange: DateRange
+  setDashboardRange: Dispatch<SetStateAction<DateRange>>
 }
 
 export function useStatementFlow() {
