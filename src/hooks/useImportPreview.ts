@@ -1,22 +1,25 @@
 import { useCallback, useRef, useState } from 'react'
 import { api } from '../services/api'
+import { readMockCsv } from '../services/mockCsv'
 import { createMockSampleFile } from '../services/mockSample'
-import type { ImportPreview } from '../types'
+import { assessStatement, createReviewSelection } from '../services/statementReview'
+import type { StatementDraft, StatementResult } from './useStatementFlow'
 
 type PreviewSource = 'file' | 'sample'
 type PreviewState =
   | { status: 'idle' }
   | { status: 'loading'; requestId: number }
   | { status: 'error'; message: string }
-  | { status: 'ready'; requestId: number; file: File; source: PreviewSource; preview: ImportPreview }
+  | { status: 'ready'; requestId: number; source: PreviewSource; draft: StatementDraft; result?: StatementResult }
 
-export function useImportPreview() {
+export function useImportPreview(onStart: () => void) {
   const [state, setState] = useState<PreviewState>({ status: 'idle' })
   const pending = useRef(false)
   const nextRequestId = useRef(0)
 
   const previewFiles = useCallback(async (files: File[], source: PreviewSource = 'file') => {
     if (pending.current || files.length === 0) return
+    onStart()
 
     if (files.length !== 1) {
       setState({ status: 'error', message: 'Choose one CSV file at a time.' })
@@ -38,7 +41,22 @@ export function useImportPreview() {
     setState({ status: 'loading', requestId })
     try {
       const preview = await api.previewImport(file)
-      setState({ status: 'ready', requestId, file, source, preview })
+      const csv = await readMockCsv(file)
+      const selection = createReviewSelection(preview)
+      const draft: StatementDraft = { file, csv, preview, selection }
+      let result: StatementResult | undefined
+      if (source === 'sample') {
+        const assessment = assessStatement(csv, preview, selection)
+        if (!preview.warnings.length && !Object.keys(assessment.errors).length && !assessment.uncertain.size) {
+          try {
+            const transactions = await api.importWithMapping(file, assessment.mapping)
+            result = { mapping: assessment.mapping, transactions }
+          } catch {
+            draft.message = 'Automatic import could not finish. Review the mapping and try again.'
+          }
+        }
+      }
+      setState({ status: 'ready', requestId, source, draft, result })
     } catch (error) {
       setState({
         status: 'error',
@@ -47,7 +65,7 @@ export function useImportPreview() {
     } finally {
       pending.current = false
     }
-  }, [])
+  }, [onStart])
 
   const previewSample = useCallback(() => previewFiles([createMockSampleFile()], 'sample'), [previewFiles])
 

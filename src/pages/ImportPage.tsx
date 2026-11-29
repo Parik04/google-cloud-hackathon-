@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent as ReactDragEvent } from 'react'
 import { Lock } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { GlassSquares } from '../components/GlassSquares'
 import { ImportPreviewIndicator } from '../components/ImportPreviewIndicator'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { Wordmark } from '../components/Wordmark'
 import { useImportPreview } from '../hooks/useImportPreview'
+import { useStatementFlow } from '../hooks/useStatementFlow'
 import './ImportPage.css'
 
 function isFileDrag(event: DragEvent | ReactDragEvent) {
@@ -21,11 +22,26 @@ export function ImportPage() {
   const [dragging, setDragging] = useState(false)
   const autoSampleKey = useRef<string | null>(null)
   const { key, search } = useLocation()
-  const { state, previewFiles, previewSample } = useImportPreview()
+  const navigate = useNavigate()
+  const { clear, setDraft, setResult } = useStatementFlow()
+  const { state, previewFiles, previewSample } = useImportPreview(clear)
   const busy = state.status === 'loading'
+  const successMessage = state.status === 'ready' && state.result ? 'Statement ready for analysis' : 'Preview ready'
   const statusMessage = busy
     ? 'Loading'
-    : state.status === 'ready' ? 'Preview ready' : ''
+    : state.status === 'ready' ? successMessage : ''
+
+  useEffect(() => { clear() }, [clear])
+
+  const finishPreview = useCallback(() => {
+    if (state.status !== 'ready') return
+    if (state.result) {
+      setResult(state.result)
+      return
+    }
+    setDraft(state.draft)
+    void navigate('/preview', { replace: state.source === 'sample' })
+  }, [navigate, setDraft, setResult, state])
 
   useEffect(() => {
     const previousTitle = document.title
@@ -157,7 +173,12 @@ export function ImportPage() {
         <p role="status" className="sr-only">{statusMessage}</p>
         {(busy || state.status === 'ready') && (
           <p className="statement-import__feedback text-muted" aria-hidden="true">
-            <ImportPreviewIndicator key={state.requestId} phase={state.status} />
+            <ImportPreviewIndicator
+              key={state.requestId}
+              phase={state.status}
+              successMessage={successMessage}
+              onComplete={finishPreview}
+            />
           </p>
         )}
         <p role="alert" className="statement-import__feedback statement-import__feedback--error">

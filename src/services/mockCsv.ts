@@ -9,10 +9,19 @@ const headerNames = {
   currency: /^(?:currency|currency code|ccy)$/,
 }
 
-const dateFormats = ['DMY', 'MDY', 'YMD'] as const
+export const dateFormats = ['DMY', 'MDY', 'YMD'] as const
 const currencySymbols: Record<string, string> = { '₹': 'INR', '$': 'USD', '£': 'GBP', '€': 'EUR' }
 type DateFormat = ColumnMapping['dateFormat']
-type Csv = { headers: string[]; rows: string[][] }
+export type Csv = { headers: string[]; rows: string[][] }
+
+export class MockMappingError extends Error {
+  readonly field: 'dateFormat' | 'description' | 'amount' | 'debit' | 'credit' | 'currency'
+
+  constructor(field: MockMappingError['field'], message: string) {
+    super(message)
+    this.field = field
+  }
+}
 
 function readRows(text: string, delimiter: string) {
   const rows: string[][] = []
@@ -98,8 +107,12 @@ export async function readMockCsv(file: File): Promise<Csv> {
   return { headers, rows }
 }
 
+export function matchingMockHeaders(headers: string[], role: keyof typeof headerNames) {
+  return headers.filter((header) => headerNames[role].test(header.toLowerCase().replace(/[_-]+/g, ' ')))
+}
+
 function findHeader(headers: string[], role: keyof typeof headerNames) {
-  return headers.find((header) => headerNames[role].test(header.toLowerCase().replace(/[_-]+/g, ' ')))
+  return matchingMockHeaders(headers, role)[0]
 }
 
 export function parseMockDate(text: string, format: DateFormat) {
@@ -132,6 +145,10 @@ function detectCurrency({ headers, rows }: Csv, moneyHeaders: (string | undefine
   )
   if (explicit.size > 0) return explicit
 
+  return mockMoneyCurrencies({ headers, rows }, moneyHeaders)
+}
+
+export function mockMoneyCurrencies({ headers, rows }: Csv, moneyHeaders: (string | undefined)[]) {
   const symbols = new Set<string>()
   for (const header of moneyHeaders) {
     if (!header) continue
@@ -220,7 +237,7 @@ export function mapMockCsv(csv: Csv, mapping: ColumnMapping, statementId: number
   if (!dateFormats.includes(dateFormat)) throw new Error('Choose a valid date format.')
   if (!/^[A-Z]{3}$/.test(currency)) throw new Error('Enter a three-letter currency code such as INR.')
   if (detectCurrency(csv, [amount, debit, credit]).size > 1) {
-    throw new Error('The mock supports one currency per statement.')
+    throw new MockMappingError('currency', 'The mock supports one currency per statement.')
   }
 
   const dateIndex = headers.indexOf(date)
@@ -233,8 +250,8 @@ export function mapMockCsv(csv: Csv, mapping: ColumnMapping, statementId: number
     const rowLabel = `CSV data row ${index + 1}`
     const isoDate = parseMockDate(row[dateIndex], dateFormat)
     const rawDescription = row[descriptionIndex].trim()
-    if (!isoDate) throw new Error(`${rowLabel} has an invalid date for the selected format.`)
-    if (!rawDescription) throw new Error(`${rowLabel} is missing a description.`)
+    if (!isoDate) throw new MockMappingError('dateFormat', `${rowLabel} has an invalid date for the selected format.`)
+    if (!rawDescription) throw new MockMappingError('description', `${rowLabel} is missing a description.`)
 
     let value: number | undefined
     if (amountIndex >= 0) {
@@ -248,7 +265,9 @@ export function mapMockCsv(csv: Csv, mapping: ColumnMapping, statementId: number
         value = incoming - out
       }
     }
-    if (value === undefined) throw new Error(`${rowLabel} has an invalid amount or debit/credit pair.`)
+    if (value === undefined) {
+      throw new MockMappingError(amount ? 'amount' : debit ? 'debit' : 'credit', `${rowLabel} has an invalid amount or debit/credit pair.`)
+    }
 
     return {
       id: `mock-${statementId}-${index + 1}`,

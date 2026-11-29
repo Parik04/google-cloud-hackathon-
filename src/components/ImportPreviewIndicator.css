@@ -26,6 +26,10 @@
   inline-size: 6.4em;
 }
 
+.preview-indicator[data-phase='ready'][data-imported='true'] .preview-indicator__label {
+  inline-size: 13.6em;
+}
+
 .preview-indicator[data-phase='ready'] .preview-indicator__ready {
   opacity: 1;
 }
