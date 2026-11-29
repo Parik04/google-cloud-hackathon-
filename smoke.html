@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Artha smoke tests</title>
+    <style>
+      body { font: 14px/1.5 ui-sans-serif, system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #111; }
+      h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 2rem; border-bottom: 1px solid #ddd; }
+      button { font: inherit; padding: .4rem .8rem; margin: .2rem .4rem .2rem 0; border: 1px solid #059669; background: #ecfdf5; border-radius: 6px; cursor: pointer; }
+      button:disabled { opacity: .5; cursor: default; }
+      pre { background: #f6f6f6; padding: .6rem; border-radius: 6px; white-space: pre-wrap; word-break: break-word; }
+      .ok { color: #047857; } .err { color: #b91c1c; }
+    </style>
+  </head>
+  <body>
+    <h1>Artha smoke tests (dev only)</h1>
+    <div id="app"></div>
+    <script type="module" src="/src/dev/smoke.ts"></script>
+  </body>
+</html>
