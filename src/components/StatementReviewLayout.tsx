@@ -7,8 +7,8 @@ import '../pages/ImportPage.css'
 import './StatementReviewLayout.css'
 
 export function StatementReviewLayout({
-  title, heading, intro, children, mainClassName = '',
-}: { title: string; heading: string; intro: string; children: ReactNode; mainClassName?: string }) {
+  title, heading, intro, children, mainClassName = '', beforeHeading,
+}: { title: string; heading: string; intro: string; children: ReactNode; mainClassName?: string; beforeHeading?: ReactNode }) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     const previousTitle = document.title
@@ -26,6 +26,7 @@ export function StatementReviewLayout({
         <ThemeToggle className="statement-import__theme-toggle" />
       </header>
       <main className={mainClassName ? `statement-review__main ${mainClassName}` : 'statement-review__main'}>
+        {beforeHeading}
         <h1 ref={headingRef} tabIndex={-1} className="statement-import__heading">{heading}</h1>
         <p className="statement-import__intro text-muted">{intro}</p>
         {children}

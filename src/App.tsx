@@ -6,16 +6,20 @@ import { DashboardPage } from './pages/DashboardPage'
 import { GoalPage } from './pages/GoalPage'
 import { ImportPage } from './pages/ImportPage'
 import { LandingPage } from './pages/LandingPage'
+import { PlanPlaceholderPage, ReceiptPage } from './pages/ReceiptPage'
 import { StatementMappingPage } from './pages/StatementMappingPage'
 import { StatementPreviewPage } from './pages/StatementPreviewPage'
 import { api } from './services/api'
 import { createCategorization } from './services/categorization'
 import { allDates } from './services/dashboard'
+import type { DateRange } from './services/dashboard'
 import { defaultGoalDraft } from './services/financialGoal'
 import type { PreparedReceipt } from './services/financialGoal'
+import { createPlanConsent } from './services/planConsent'
 
 const categorization = createCategorization(api.categorize)
-const completedRoutes = new Set(['/categorize', '/dashboard', '/goal', '/receipt'])
+const planConsent = createPlanConsent(api.generatePlan)
+const completedRoutes = new Set(['/categorize', '/dashboard', '/goal', '/receipt', '/plan'])
 
 function StatementImportFlow() {
   const [draft, setDraft] = useState<StatementDraft | null>(null)
@@ -43,13 +47,31 @@ function StatementImportFlow() {
     setGoalDraft(defaultGoalDraft)
     setReceipt(null)
   }, [])
-  useLayoutEffect(() => () => categorization.clear(), [])
+  const changeDashboardRange = useCallback((range: DateRange) => {
+    setDashboardRange(range)
+    setReceipt(null)
+  }, [])
+  useLayoutEffect(() => () => {
+    categorization.clear()
+    planConsent.invalidate(null)
+  }, [])
   useLayoutEffect(() => {
     const current = categorization.getSnapshot()
     if (current.status !== 'idle' && current.statement !== result) categorization.clear()
   }, [result])
-  return <Outlet context={{ draft, setDraft, result, setResult, clear, categorization, dashboardRange, setDashboardRange,
-    goalDraft, setGoalDraft, receipt, setReceipt }} />
+  useLayoutEffect(() => {
+    planConsent.invalidate(receipt)
+    if (!receipt) return
+    return categorization.subscribe(() => {
+      const current = categorization.getSnapshot()
+      if (current.status !== 'complete' || current.transactions !== receipt.transactions) {
+        planConsent.invalidate(null)
+        setReceipt(null)
+      }
+    })
+  }, [receipt])
+  return <Outlet context={{ draft, setDraft, result, setResult, clear, categorization, dashboardRange, setDashboardRange: changeDashboardRange,
+    goalDraft, setGoalDraft, receipt, setReceipt, planConsent }} />
 }
 
 const router = createBrowserRouter([
@@ -62,7 +84,8 @@ const router = createBrowserRouter([
       { path: '/categorize', element: <CategorizationPage /> },
       { path: '/dashboard', element: <DashboardPage /> },
       { path: '/goal', element: <GoalPage /> },
-      { path: '/receipt', element: <GoalPage showReceipt /> },
+      { path: '/receipt', element: <ReceiptPage /> },
+      { path: '/plan', element: <PlanPlaceholderPage /> },
     ],
   },
   { path: '*', element: <LandingPage /> },

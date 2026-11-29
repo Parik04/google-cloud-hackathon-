@@ -20,6 +20,7 @@ export const defaultGoalDraft: GoalDraft = { kind: 'save_amount', amount: '', mo
 export type PreparedReceipt = {
   goal: Goal
   payload: CloudPayload
+  months: GoalDraft['months']
   transactions: Transaction[]
   range: DateRange
 }
@@ -52,10 +53,10 @@ export function goalTargetDate(today: Date, months: GoalDraft['months']) {
 }
 
 export function prepareGoalReceipt(
-  api: Pick<PaisaApi, 'aggregate' | 'buildPayload'>, transactions: Transaction[], range: DateRange, goal: Goal,
+  api: Pick<PaisaApi, 'aggregate' | 'buildPayload'>, transactions: Transaction[], range: DateRange, goal: Goal, months: GoalDraft['months'],
 ): PreparedReceipt {
   const aggregate = api.aggregate(filterDates(transactions, range))
-  return { goal, payload: api.buildPayload(aggregate, goal, goalLanguage), transactions, range }
+  return { goal, payload: api.buildPayload(aggregate, goal, goalLanguage), months, transactions, range }
 }
 
 export function isCurrentReceipt(receipt: PreparedReceipt | null, transactions: Transaction[], range: DateRange): receipt is PreparedReceipt {

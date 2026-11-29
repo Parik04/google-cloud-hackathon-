@@ -50,7 +50,7 @@ test('receipt handoff passes the corrected date selection to the mock and keeps 
   }
   for (const kind of goalKinds) {
     const goal = { kind, targetAmount: 150.25, targetDate: '2027-02-28' }
-    const receipt = prepareGoalReceipt(localApi, corrected, selection, goal)
+    const receipt = prepareGoalReceipt(localApi, corrected, selection, goal, 3)
     assert.equal(receipt.payload, returned)
     assert.deepEqual(receipt.goal, goal)
     assert.deepEqual(receipt.payload.goal, goal)

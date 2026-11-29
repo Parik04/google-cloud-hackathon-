@@ -8,7 +8,7 @@ import { useStatementFlow } from '../hooks/useStatementFlow'
 import type { StatementResult } from '../hooks/useStatementFlow'
 import { api } from '../services/api'
 import {
-  goalAmountFormat, goalDurations, goalKinds, goalOptions, goalTargetDate, isCurrentReceipt, parseGoalAmount, prepareGoalReceipt,
+  goalAmountFormat, goalDurations, goalKinds, goalOptions, goalTargetDate, parseGoalAmount, prepareGoalReceipt,
 } from '../services/financialGoal'
 import type { GoalDraft } from '../services/financialGoal'
 import './GoalPage.css'
@@ -58,7 +58,7 @@ function GoalForm({ statement }: { statement: StatementResult }) {
         const current = categorization.getSnapshot()
         if (!mounted.current || current.status !== 'complete' || current.statement !== statement) return null
         const goal = { kind: goalDraft.kind, targetAmount: amount.amount, targetDate: goalTargetDate(new Date(), goalDraft.months) }
-        return prepareGoalReceipt(api, current.transactions, dashboardRange, goal)
+        return prepareGoalReceipt(api, current.transactions, dashboardRange, goal, goalDraft.months)
       })
       if (prepared && mounted.current) {
         setReceipt(prepared)
@@ -136,17 +136,10 @@ function GoalForm({ statement }: { statement: StatementResult }) {
   )
 }
 
-export function GoalPage({ showReceipt = false }: { showReceipt?: boolean }) {
-  const { result, categorization, receipt, dashboardRange } = useStatementFlow()
+export function GoalPage() {
+  const { result, categorization } = useStatementFlow()
   const state = useSyncExternalStore(categorization.subscribe, categorization.getSnapshot)
   if (!result) return <Navigate to="/import" replace />
   if (state.status !== 'complete' || state.statement !== result) return <Navigate to="/categorize" replace />
-  if (!showReceipt) return <GoalForm statement={result} />
-  if (!isCurrentReceipt(receipt, state.transactions, dashboardRange)) return <Navigate to="/goal" replace />
-
-  return (
-    <StatementReviewLayout title="Privacy receipt" heading="Privacy receipt" intro="Your privacy receipt is ready for review.">
-      <Link className="statement-review__back mt-6" to="/goal">← Back to goal</Link>
-    </StatementReviewLayout>
-  )
+  return <GoalForm statement={result} />
 }
