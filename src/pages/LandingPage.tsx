@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { ButtonLink } from '../components/Button'
 import { HeroIllustration } from '../components/HeroIllustration'
 import { ThemeToggle } from '../components/ThemeToggle'
@@ -48,9 +49,9 @@ export function LandingPage() {
             <ButtonLink to="/import" className="landing-start">
               Get started <ArrowRight size={18} aria-hidden="true" />
             </ButtonLink>
-            <button type="button" disabled className="landing-sample min-h-11 text-ink">
+            <Link to="/import?sample=1" className="landing-sample inline-flex min-h-11 items-center text-ink">
               Try with sample data
-            </button>
+            </Link>
           </div>
         </div>
 

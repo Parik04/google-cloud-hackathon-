@@ -94,6 +94,10 @@
   box-shadow: 0 14px 48px var(--panel-glow);
 }
 
+.statement-import__panel[data-file-drag='true'] {
+  border-color: var(--artha-accent);
+}
+
 .statement-import__glass {
   inline-size: clamp(7.5rem, 14vw, 9rem);
   block-size: auto;
@@ -111,6 +115,11 @@
 .statement-import__file-hint {
   margin-block-start: 0.4rem;
   font-size: 0.9375rem;
+}
+
+.statement-import__file-type {
+  display: block;
+  font-size: 0.8125rem;
 }
 
 .statement-import__browse {
@@ -131,6 +140,12 @@
   margin-block-start: 1.25rem;
   font-size: 0.9375rem;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.statement-import__browse[aria-disabled='true'],
+.statement-import__sample[aria-disabled='true'] {
+  cursor: wait;
 }
 
 .statement-import__privacy {
@@ -145,6 +160,20 @@
 
 .statement-import__privacy svg {
   flex: none;
+}
+
+.statement-import__feedback {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.statement-import__feedback:not(:empty) {
+  margin-block-start: 0.75rem;
+}
+
+.statement-import__feedback--error {
+  color: light-dark(#971c47, #ffb0c5);
 }
 
 @media (min-width: 48rem) {

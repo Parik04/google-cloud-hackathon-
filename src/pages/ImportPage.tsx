@@ -1,15 +1,31 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { ChangeEvent, DragEvent as ReactDragEvent } from 'react'
 import { Lock } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { GlassSquares } from '../components/GlassSquares'
+import { ImportPreviewIndicator } from '../components/ImportPreviewIndicator'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { Wordmark } from '../components/Wordmark'
+import { useImportPreview } from '../hooks/useImportPreview'
 import './ImportPage.css'
+
+function isFileDrag(event: DragEvent | ReactDragEvent) {
+  return event.dataTransfer?.types.includes('Files')
+}
 
 export function ImportPage() {
   const heading = useRef<HTMLHeadingElement>(null)
-  const { key } = useLocation()
+  const fileInput = useRef<HTMLInputElement>(null)
+  const dragDepth = useRef(0)
+  const [dragging, setDragging] = useState(false)
+  const autoSampleKey = useRef<string | null>(null)
+  const { key, search } = useLocation()
+  const { state, previewFiles, previewSample } = useImportPreview()
+  const busy = state.status === 'loading'
+  const statusMessage = busy
+    ? 'Loading'
+    : state.status === 'ready' ? 'Preview ready' : ''
 
   useEffect(() => {
     const previousTitle = document.title
@@ -19,6 +35,64 @@ export function ImportPage() {
       document.title = previousTitle
     }
   }, [key])
+
+  useEffect(() => {
+    if (new URLSearchParams(search).get('sample') !== '1' || autoSampleKey.current === key) return
+    autoSampleKey.current = key
+    void previewSample()
+  }, [key, search, previewSample])
+
+  useEffect(() => {
+    function keepFilesOnPage(event: DragEvent) {
+      if (!isFileDrag(event)) return
+      if (!event.defaultPrevented && event.dataTransfer) event.dataTransfer.dropEffect = 'none'
+      event.preventDefault()
+      if (event.type === 'drop') {
+        dragDepth.current = 0
+        setDragging(false)
+      }
+    }
+
+    window.addEventListener('dragover', keepFilesOnPage)
+    window.addEventListener('drop', keepFilesOnPage)
+    return () => {
+      window.removeEventListener('dragover', keepFilesOnPage)
+      window.removeEventListener('drop', keepFilesOnPage)
+    }
+  }, [])
+
+  function selectFiles(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget
+    const files = Array.from(input.files ?? [])
+    input.value = ''
+    void previewFiles(files)
+  }
+
+  function enterPanel(event: ReactDragEvent<HTMLElement>) {
+    if (!isFileDrag(event)) return
+    event.preventDefault()
+    dragDepth.current += 1
+    setDragging(true)
+  }
+
+  function leavePanel() {
+    dragDepth.current = Math.max(0, dragDepth.current - 1)
+    if (dragDepth.current === 0) setDragging(false)
+  }
+
+  function dragOverPanel(event: ReactDragEvent<HTMLElement>) {
+    if (!isFileDrag(event)) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = busy ? 'none' : 'copy'
+  }
+
+  function dropOnPanel(event: ReactDragEvent<HTMLElement>) {
+    if (!isFileDrag(event)) return
+    event.preventDefault()
+    dragDepth.current = 0
+    setDragging(false)
+    void previewFiles(Array.from(event.dataTransfer.files))
+  }
 
   return (
     <div className="statement-import">
@@ -37,24 +111,57 @@ export function ImportPage() {
           Understand where your money goes.
         </p>
 
-        <section className="statement-import__panel" aria-labelledby="statement-upload-heading">
+        <section
+          className="statement-import__panel"
+          aria-labelledby="statement-upload-heading"
+          aria-busy={busy}
+          data-file-drag={dragging && !busy}
+          onDragEnter={enterPanel}
+          onDragLeave={leavePanel}
+          onDragOver={dragOverPanel}
+          onDrop={dropOnPanel}
+        >
           <GlassSquares className="statement-import__glass" />
           <h2 id="statement-upload-heading" className="statement-import__panel-heading">
             Choose a bank statement to begin
           </h2>
-          <p className="statement-import__file-hint text-muted">CSV files supported</p>
-          <Button disabled className="statement-import__browse">
+          <p id="statement-file-hint" className="statement-import__file-hint text-muted">
+            Drag and drop or browse
+            <span className="statement-import__file-type">(CSV files supported)</span>
+          </p>
+          <input ref={fileInput} type="file" accept=".csv,text/csv" hidden disabled={busy} onChange={selectFiles} />
+          <Button
+            className="statement-import__browse"
+            aria-describedby="statement-file-hint"
+            aria-disabled={busy}
+            onClick={() => { if (!busy) fileInput.current?.click() }}
+          >
             Browse files
           </Button>
         </section>
 
-        <button type="button" disabled className="statement-import__sample text-accent">
+        <button
+          type="button"
+          className="statement-import__sample text-accent"
+          aria-disabled={busy}
+          onClick={() => { if (!busy) void previewSample() }}
+        >
           Try with sample data <span aria-hidden="true">→</span>
         </button>
 
         <p className="statement-import__privacy text-muted">
           <Lock size={14} aria-hidden="true" />
           <span>Your finances stay yours.</span>
+        </p>
+
+        <p role="status" className="sr-only">{statusMessage}</p>
+        {(busy || state.status === 'ready') && (
+          <p className="statement-import__feedback text-muted" aria-hidden="true">
+            <ImportPreviewIndicator key={state.requestId} phase={state.status} />
+          </p>
+        )}
+        <p role="alert" className="statement-import__feedback statement-import__feedback--error">
+          {state.status === 'error' ? state.message : ''}
         </p>
       </main>
     </div>
