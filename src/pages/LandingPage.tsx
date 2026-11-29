@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react'
-import { Button } from '../components/Button'
+import { ButtonLink } from '../components/Button'
 import { HeroIllustration } from '../components/HeroIllustration'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { Wordmark } from '../components/Wordmark'
@@ -45,9 +45,9 @@ export function LandingPage() {
           </p>
 
           <div className="landing-actions flex flex-wrap items-center gap-y-3">
-            <Button disabled className="landing-start disabled:opacity-100!">
+            <ButtonLink to="/import" className="landing-start">
               Get started <ArrowRight size={18} aria-hidden="true" />
-            </Button>
+            </ButtonLink>
             <button type="button" disabled className="landing-sample min-h-11 text-ink">
               Try with sample data
             </button>
