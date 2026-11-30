@@ -1,6 +1,10 @@
 // Dev-only smoke page: plain DOM, no React.
 import { Schema } from 'firebase/ai';
 import { previewImport, importWithMapping } from '../services/importer';
+import { defaultDeps } from '../services/categorize';
+import { categorizeWith } from '../services/categorizeCore';
+import { db } from '../services/store';
+import type { Category } from '../types';
 import { onDeviceStatus, startDownload, generate, getCloudCalls, type Where } from '../services/ai';
 
 const root = document.getElementById('app')!;
@@ -109,3 +113,64 @@ fileIn.onchange = () => { const f = fileIn.files?.[0]; if (f) showParse(f.name, 
 const fileRow = document.createElement('div');
 fileRow.append('Your own statement (stays in this browser): ', fileIn);
 parseSec.append(fileRow, parseOut);
+
+// --- Eval: categorization accuracy against labels.json ---
+const evalSec = section('Eval (clears the merchant cache)');
+const evalOut = el('pre', {}, '—');
+const evalBtn = el('button', { textContent: 'Run eval on all samples' });
+const pct = (a: number, b: number) => (b ? `${((100 * a) / b).toFixed(1)}%` : 'n/a');
+evalBtn.onclick = async () => {
+  evalBtn.disabled = true;
+  evalOut.className = '';
+  const lines: string[] = [];
+  const log = (l: string) => { lines.push(l); evalOut.textContent = lines.join('\n'); };
+  try {
+    const labels: Record<string, Category> = await fetch('/samples/labels.json').then((r) => r.json());
+    const cloudBefore = getCloudCalls();
+    log(`on-device status: ${await onDeviceStatus()}`);
+    const tot = { merchants: 0, correct: 0, rows: 0, rowsCorrect: 0, calls: 0, ms: 0 };
+    const bySrc: Record<string, { n: number; ok: number }> = {};
+    const misses: string[] = [];
+    for (const name of ['india', 'us', 'uk']) {
+      await db.merchantCache.clear();
+      const text = await fetch(`/samples/${name}.csv`).then((r) => r.text());
+      const file = new File([text], `${name}.csv`);
+      const txns = await importWithMapping(file, (await previewImport(file)).mapping);
+      const deps = await defaultDeps();
+      const batchMs: number[] = [];
+      const classify = deps.classify;
+      deps.classify = async (prompt) => {
+        const t0 = performance.now();
+        try { return await classify(prompt); } finally { batchMs.push(performance.now() - t0); }
+      };
+      const t0 = performance.now();
+      const out = await categorizeWith(deps, txns, (p) => { evalOut.textContent = [...lines, `${name}: ${p.done}/${p.total} rows…`].join('\n'); });
+      const ms = performance.now() - t0;
+      const merchants = new Map(out.map((t) => [t.merchantKey, t]));
+      let correct = 0;
+      for (const [k, t] of merchants) {
+        const ok = t.category === labels[k];
+        if (ok) correct++;
+        bySrc[t.categorySource] ??= { n: 0, ok: 0 };
+        bySrc[t.categorySource].n++;
+        if (ok) bySrc[t.categorySource].ok++;
+        else if (t.categorySource === 'on_device') misses.push(`${k.padEnd(26)} model: ${t.category?.padEnd(18)} label: ${labels[k]}`);
+      }
+      const rowsCorrect = out.filter((t) => t.category === labels[t.merchantKey]).length;
+      Object.assign(tot, { merchants: tot.merchants + merchants.size, correct: tot.correct + correct, rows: tot.rows + out.length, rowsCorrect: tot.rowsCorrect + rowsCorrect, calls: tot.calls + batchMs.length, ms: tot.ms + ms });
+      log(`${name}: ${out.length} rows, ${merchants.size} merchants, accuracy ${pct(correct, merchants.size)} (merchants) / ${pct(rowsCorrect, out.length)} (rows), ${batchMs.length} model calls, ${(batchMs.reduce((a, b) => a + b, 0) / Math.max(1, batchMs.length) / 1000).toFixed(1)} s/batch, ${(ms / 1000).toFixed(1)} s total`);
+    }
+    log('');
+    log(`OVERALL merchant accuracy: ${pct(tot.correct, tot.merchants)} (${tot.correct}/${tot.merchants}); row accuracy: ${pct(tot.rowsCorrect, tot.rows)}`);
+    for (const [src, v] of Object.entries(bySrc)) log(`  ${src.padEnd(14)} ${pct(v.ok, v.n).padStart(6)}  (${v.ok}/${v.n} merchants)`);
+    log(`model calls: ${tot.calls}; total time: ${(tot.ms / 1000).toFixed(1)} s`);
+    log(`CLOUD CALLS DURING EVAL: ${getCloudCalls() - cloudBefore} (must be 0)`);
+    if (misses.length) { log(''); log('on-device misses:'); misses.slice(0, 10).forEach((m) => log('  ' + m)); }
+    evalOut.className = getCloudCalls() - cloudBefore === 0 ? 'ok' : 'err';
+  } catch (e) {
+    evalOut.className = 'err';
+    log(`ERROR: ${String(e)}`);
+  }
+  evalBtn.disabled = false;
+};
+evalSec.append(evalBtn, evalOut);
