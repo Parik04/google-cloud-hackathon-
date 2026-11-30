@@ -2,7 +2,6 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ButtonLink } from '../components/Button'
 import { HeroIllustration } from '../components/HeroIllustration'
-import { PrivacyPanels } from '../components/PrivacyPanels'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { Wordmark } from '../components/Wordmark'
 import './LandingPage.css'
@@ -22,9 +21,9 @@ export function LandingPage() {
           <ul className="landing-nav flex flex-wrap justify-center gap-y-2 text-ink">
             {navigation.map((label) => (
               <li key={label}>
-                {label === 'Privacy'
-                  ? <a href="#privacy">{label}</a>
-                  : <a role="link" aria-disabled="true">{label}</a>}
+                <a role="link" aria-disabled="true">
+                  {label}
+                </a>
               </li>
             ))}
           </ul>
@@ -60,14 +59,6 @@ export function LandingPage() {
           <HeroIllustration className="landing-illustration-artwork" />
         </div>
       </main>
-
-      <section id="privacy" className="landing-privacy landing-container" aria-labelledby="landing-privacy-heading">
-        <h2 id="landing-privacy-heading" className="landing-privacy__heading">Private by design.</h2>
-        <p className="landing-privacy__intro">
-          Gemini Nano reads your statement on this device. Only rounded totals are shared, and only when you approve them.
-        </p>
-        <PrivacyPanels />
-      </section>
     </div>
   )
 }
