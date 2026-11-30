@@ -164,7 +164,7 @@ test('handles the initial empty update without inventing feed entries or complet
   })
   tracker.run(statement)
   await turn()
-  assert.deepEqual(tracker.getSnapshot(), { status: 'running', statement, done: 0, total: 0, recent: [], cloudCalls: 0, onDevice: 0, uncategorized: 0 })
+  assert.deepEqual(tracker.getSnapshot(), { status: 'running', statement, done: 0, total: 0, recent: [], feed: [], cloudCalls: 0, onDevice: 0, uncategorized: 0 })
   response.resolve([])
   await turn()
   assert.equal(tracker.getSnapshot().status, 'complete')

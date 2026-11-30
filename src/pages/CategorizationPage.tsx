@@ -12,6 +12,14 @@ import './CategorizationPage.css'
 
 const simulated = import.meta.env.VITE_USE_MOCK !== 'false'
 const emptyFeed: Transaction[] = []
+// The spiral's rotation and convergence follow the displayed progress. Real categorization can finish in
+// milliseconds (rules + cache), so the display eases toward the real progress over at least this long. It never shows
+// more than has actually been processed, and the AI work itself is never delayed.
+const MIN_VISIBLE_MS = 3000
+const PACE_TICK_MS = 100
+const FEED_STEPS = 10
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
 
 function LeaveCategorizationDialog({ backLabel, onKeep, onLeave }: {
   backLabel: string
@@ -77,9 +85,32 @@ function CategorizationScreen({ statement }: { statement: StatementResult }) {
   const settle = useCallback(() => setCelebrated(statement), [statement])
   const settled = celebrated === statement
   const observed = state?.status === 'running' || state?.status === 'complete' ? state : null
-  const done = observed?.done ?? 0
   const total = observed?.total ?? statement.transactions.length
-  const percentage = complete ? 100 : total ? Math.floor(done / total * 100) : 0
+  const actualFraction = complete ? 1 : total ? (observed?.done ?? 0) / total : 0
+
+  // Paced display: starts when this screen opens (or on retry). A run that was already complete when the screen
+  // opened, or reduced-motion users, see the real state immediately.
+  const [startedAt, setStartedAt] = useState(() => (complete || prefersReducedMotion() ? -Infinity : performance.now()))
+  const [now, setNow] = useState(() => performance.now())
+  const pace = Math.min(1, Math.max(0, (now - startedAt) / MIN_VISIBLE_MS))
+  const shownFraction = Math.min(actualFraction, pace)
+  const shownComplete = complete && pace >= 1
+  useEffect(() => {
+    if (shownComplete || error || pace >= 1) return
+    const timer = window.setInterval(() => setNow(performance.now()), PACE_TICK_MS)
+    return () => window.clearInterval(timer)
+  }, [shownComplete, error, pace])
+
+  const done = shownComplete ? total : Math.floor(shownFraction * total)
+  const percentage = shownComplete ? 100 : Math.floor(shownFraction * 100)
+  // Reveal the real categorized rows in processing order, in ~10 readable steps (like the original batch rhythm),
+  // never ahead of what has actually been categorized.
+  const feed = observed?.feed
+  const feedFraction = Math.min(actualFraction, Math.floor(pace * FEED_STEPS) / FEED_STEPS)
+  const revealed = feed && actualFraction > 0 && startedAt !== -Infinity
+    ? feed.slice(0, shownComplete ? feed.length : Math.floor(feed.length * Math.min(1, feedFraction / actualFraction)))
+    : null
+  const recent = revealed ? revealed.slice(-4).reverse() : observed?.recent ?? emptyFeed
 
   useEffect(() => { categorization.run(statement) }, [categorization, statement])
 
@@ -104,29 +135,33 @@ function CategorizationScreen({ statement }: { statement: StatementResult }) {
     >
       <div className="statement-import__panel statement-review__panel categorization__panel">
         <section className="categorization__progress" aria-label="Categorization progress">
-          <GlassPetalProgress percentage={percentage} complete={complete} settled={settled} onSettled={settle} />
+          <GlassPetalProgress percentage={percentage} complete={shownComplete} settled={settled} onSettled={settle} />
           <p className="categorization__count financial-data">{done} of {total} transactions processed</p>
           {!simulated && observed && (
             <p className="categorization__status text-muted" data-cloud-calls={observed.cloudCalls ?? 0}>
-              <CloudOff size={14} aria-hidden="true" /> Cloud calls: <strong>{observed.cloudCalls ?? 0}</strong>
+              <CloudOff size={14} aria-hidden="true" style={{ display: 'inline', verticalAlign: '-2px' }} /> Cloud calls: <strong>{observed.cloudCalls ?? 0}</strong>
               {(observed.onDevice ?? 0) > 0 && <> · on-device: <strong>{observed.onDevice}</strong></>}
             </p>
           )}
           <p className="categorization__status text-muted" role="status">
-            {complete ? 'Categorization complete' : error ? '' : 'Organizing your spending…'}
+            {shownComplete ? 'Categorization complete' : error ? '' : 'Organizing your spending…'}
           </p>
           {error && (
             <div className="categorization__retry">
               <p role="alert">{error}</p>
-              <Button variant="secondary" onClick={() => categorization.run(statement, true)}>Try again</Button>
+              <Button variant="secondary" onClick={() => {
+                setStartedAt(prefersReducedMotion() ? -Infinity : performance.now())
+                setNow(performance.now())
+                categorization.run(statement, true)
+              }}>Try again</Button>
             </div>
           )}
         </section>
-        <RecentTransactions transactions={observed?.recent ?? emptyFeed} />
+        <RecentTransactions transactions={recent} />
       </div>
       <nav className="statement-review__actions" aria-label="Categorization navigation">
         <Link className="statement-review__back" to={backTo} replace>← {backLabel}</Link>
-        {complete && settled && (
+        {shownComplete && settled && (
           <ButtonLink to="/dashboard" className="statement-review__primary">Explore my spending →</ButtonLink>
         )}
       </nav>
@@ -135,7 +170,7 @@ function CategorizationScreen({ statement }: { statement: StatementResult }) {
           <Lock size={14} aria-hidden="true" />
           <span>Processing securely on your device.</span>
         </p>
-        {!simulated && complete && (state?.uncategorized ?? 0) > 0 && (
+        {!simulated && shownComplete && (state?.uncategorized ?? 0) > 0 && (
           <p className="categorization__privacy text-muted">
             <span>
               {(state?.onDevice ?? 0) > 0 ? '' : 'On-device AI isn’t available in this browser, so only known merchants were categorized. '}

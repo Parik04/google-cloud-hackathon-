@@ -2,7 +2,7 @@ import type { CategorizeProgress, Transaction } from '../types.ts'
 import type { PaisaApi } from './api.ts'
 
 type Statement = { transactions: Transaction[] }
-type Progress = { done: number; total: number; recent: Transaction[]; cloudCalls?: number; onDevice?: number; uncategorized?: number }
+type Progress = { done: number; total: number; recent: Transaction[]; feed?: Transaction[]; cloudCalls?: number; onDevice?: number; uncategorized?: number }
 
 export type CategorizationState =
   | { status: 'idle' }
@@ -63,6 +63,8 @@ export function createCategorization(categorize: PaisaApi['categorize']) {
           done: update.done,
           total: update.total,
           recent: update.latest.length ? recentTransactions(progress.recent, update.latest) : progress.recent,
+          // Every real row in the order it was categorized, so the screen can reveal them at a readable pace.
+          feed: update.latest.length ? [...(progress.feed ?? []), ...update.latest] : progress.feed ?? [],
           cloudCalls: update.cloudCalls,
           onDevice: update.bySource?.on_device,
           uncategorized: update.bySource?.uncategorized,
@@ -73,7 +75,7 @@ export function createCategorization(categorize: PaisaApi['categorize']) {
         const transactions = await categorize(statement.transactions, report)
         if (currentRun !== token) return
         publish({
-          status: 'complete', statement, transactions, recent: progress.recent,
+          status: 'complete', statement, transactions, recent: progress.recent, feed: progress.feed,
           done: transactions.length, total: transactions.length,
           cloudCalls: progress.cloudCalls, onDevice: progress.onDevice,
           uncategorized: transactions.filter((t) => t.categorySource === 'uncategorized').length,
