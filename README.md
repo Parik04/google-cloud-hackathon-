@@ -9,7 +9,8 @@ personalizes that plan with your own merchants, locally.
 
 - **Live app:** https://hybrid-ai-hackathon-61738.web.app
 - **Demo video:** _coming soon_
-- **Try it:** open the live app → *Try with sample data* (synthetic statements, fictional people and companies).
+- **Try it:** open the live app → *Try with sample data*, or pick **India / US / UK** (synthetic statements, fictional
+  people and companies). Use desktop Chrome; Gemini Nano status is shown on the import page.
 
 ---
 
@@ -41,8 +42,8 @@ Other details:
   once, then left `uncategorized`.
 - **Unique merchants, not rows:** a 150-row statement has ~30 distinct merchants; after rules and cache that is a
   couple of Nano batches.
-- **A live "cloud calls" counter** (`getCloudCalls()`) is reported with every categorization progress event and must
-  stay at 0.
+- **A live "Cloud calls: 0" counter** on the categorization screen (`getCloudCalls()`, reported with every progress
+  event), plus "on-device" / "cloud" badges on every insight and on the plan.
 - The cloud plan's arithmetic (months left, monthly saving needed, current surplus) is computed locally and given to
   the model; each action's saving is capped at that category's average spend.
 
@@ -50,7 +51,8 @@ Other details:
 
 1. **Privacy Receipt.** Before anything goes to the cloud, the user sees exactly what will be sent and approves it:
    monthly income and spending per category (rounded to the nearest 10), savings rate, subscription count and total,
-   goal, currency and language. No merchants, names, descriptions, dates or individual amounts.
+   goal, currency and language. For the 145-row India sample that is **48 rounded numbers** plus the goal; no
+   merchants, names, descriptions, dates or individual amounts.
    Built by `buildPayload()` in [`aggregate.ts`](src/services/aggregate.ts).
 2. **Privacy test.** [`aggregate.test.ts`](src/services/__tests__/aggregate.test.ts) imports each sample statement,
    builds the payload and both cloud prompts, and asserts that no merchant key, display name, raw description,
@@ -92,7 +94,7 @@ Chrome needs about 22 GB of free disk space to download the model.
 npm install
 cp .env.example .env      # then fill in VITE_FIREBASE_CONFIG (one-line JSON) and set VITE_USE_MOCK=false
 npm run dev               # app: http://localhost:5173, dev tools: http://localhost:5173/smoke.html
-npm test                  # pipeline tests (vitest) + UI tests (node:test)
+npm test                  # 52 pipeline tests (vitest) + 44 UI tests (node:test)
 ```
 
 Environment variables (`.env`, never committed):
@@ -107,6 +109,12 @@ Environment variables (`.env`, never committed):
 
 `/smoke.html` has buttons for the on-device / cloud / structured calls, sample parsing, the accuracy eval and the
 full plan pipeline. The three synthetic statements are regenerated with `npx tsx scripts/make-samples.ts`.
+
+## Docs
+
+[`SDK_NOTES.md`](docs/SDK_NOTES.md) (verified Firebase AI Logic API facts) · [`EVAL.md`](docs/EVAL.md) ·
+[`INTEGRATION_NOTES.md`](docs/INTEGRATION_NOTES.md) · [`DEVPOST.md`](docs/DEVPOST.md) · [`VIDEO.md`](docs/VIDEO.md) ·
+[`ROHAN_LAPTOP.md`](docs/ROHAN_LAPTOP.md) (running Gemini Nano for the eval and demo)
 
 ## Roadmap
 
