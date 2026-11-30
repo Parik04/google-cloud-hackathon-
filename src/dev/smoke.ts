@@ -1,5 +1,6 @@
 // Dev-only smoke page: plain DOM, no React.
 import { Schema } from 'firebase/ai';
+import { previewImport, importWithMapping } from '../services/importer';
 import { onDeviceStatus, startDownload, generate, getCloudCalls, type Where } from '../services/ai';
 
 const root = document.getElementById('app')!;
@@ -68,3 +69,43 @@ const run = (label: string, where: Where, schema?: Schema) => {
 run('On-device', 'device');
 run('Cloud', 'cloud');
 run('Structured on-device', 'device', tinySchema);
+
+// --- Parse sample ---
+const parseSec = section('Parse sample');
+const parseOut = el('pre', {}, '—');
+const showParse = async (name: string, file: File) => {
+  parseOut.className = '';
+  parseOut.textContent = `parsing ${name}…`;
+  try {
+    const t0 = performance.now();
+    const p = await previewImport(file);
+    const tx = await importWithMapping(file, p.mapping);
+    parseOut.className = 'ok';
+    parseOut.textContent = [
+      `${name}: ${tx.length} transactions in ${Math.round(performance.now() - t0)} ms`,
+      `mapping: ${JSON.stringify(p.mapping, null, 2)}`,
+      `warnings: ${p.warnings.length ? p.warnings.join(' | ') : 'none'}`,
+      `headers: ${p.headers.join(' | ')}`,
+      'first 5 transactions:',
+      ...tx.slice(0, 5).map((t) => `  ${t.date}  ${String(t.amount).padStart(10)}  ${t.merchantKey.padEnd(22)} ${t.rawDescription}`),
+    ].join('\n');
+  } catch (e) {
+    parseOut.className = 'err';
+    parseOut.textContent = `ERROR: ${String(e)}`;
+  }
+};
+for (const s of ['india', 'us', 'uk']) {
+  const b = el('button', { textContent: `${s}.csv` });
+  b.onclick = async () => {
+    const text = await fetch(`/samples/${s}.csv`).then((r) => r.text());
+    showParse(`${s}.csv`, new File([text], `${s}.csv`, { type: 'text/csv' }));
+  };
+  parseSec.append(b);
+}
+const fileIn = document.createElement('input');
+fileIn.type = 'file';
+fileIn.accept = '.csv,text/csv';
+fileIn.onchange = () => { const f = fileIn.files?.[0]; if (f) showParse(f.name, f); };
+const fileRow = document.createElement('div');
+fileRow.append('Your own statement (stays in this browser): ', fileIn);
+parseSec.append(fileRow, parseOut);
