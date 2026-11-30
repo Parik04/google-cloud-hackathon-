@@ -22,3 +22,8 @@ personalization). The issues below are in UI files (teammate-owned); not fixed y
 Pipeline-side fixes made during this test: salary/payroll money-in is now categorized as income by a built-in rule
 (inflow was ₹0 without a model); subscriptions only count merchants categorized `subscriptions`;
 `amazon prime` / `prime video` rules → subscriptions.
+7. **Plan error message is generic** ("Your plan couldn't be generated"). When the cloud call fails twice the
+   pipeline throws `CloudUnavailableError` (name + friendly `message`: "The cloud AI service is unreachable right
+   now. Check your connection and try again."). Show that message when `error.name === 'CloudUnavailableError'`.
+
+Offline test (30 Nov, hosted, Wi-Fi off): import, categorization and dashboard work; plan shows the error + retry. ✔
