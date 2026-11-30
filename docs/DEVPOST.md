@@ -81,10 +81,10 @@ Every model call goes through one wrapper, and each step picks its inference mod
 - **91.1%** of transactions (**90.4%** of merchants) categorized correctly by rules + Gemini Nano on-device across three
   synthetic statements (428 transactions, 94 merchants), with **0 cloud calls**, measured by a built-in eval. A
   2,000-transaction statement also runs fully on-device.
-- A **privacy test** in CI: for each sample statement it builds the payload and both cloud prompts and asserts that no
+- An automated **privacy test** (`npm test`): for each sample statement it builds the payload and both cloud prompts and asserts that no
   merchant, name, description, date or transaction id appears anywhere, and that every amount is rounded.
 - The whole flow works offline up to the moment you ask for a plan.
-- 96 automated tests across the pipeline and UI.
+- 99 automated tests across the pipeline and UI.
 
 ## What we learned
 
