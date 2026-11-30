@@ -32,3 +32,6 @@ dist-ssr
 # Local environment files and private data
 .env.*
 !.env.example
+
+# Firebase CLI local cache
+.firebase/
