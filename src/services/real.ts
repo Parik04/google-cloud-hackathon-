@@ -3,6 +3,7 @@
 import type { PaisaApi } from './api';
 import type { ColumnMapping, Transaction } from '../types';
 import { onDeviceStatus, startDownload } from './ai';
+import { boot } from './firebase';
 import { previewImport, importWithMapping } from './importer';
 import { categorize, correctCategory } from './categorize';
 import { aggregate, buildPayload } from './aggregate';
@@ -20,7 +21,9 @@ function rememberCurrency(m: ColumnMapping) {
 }
 
 export const realApi: PaisaApi = {
-  onDeviceStatus,
+  // The import page asks for the model status first: use that moment to sign in and fetch Remote Config, so the
+  // analysis itself makes no network requests at all.
+  onDeviceStatus: () => { void boot(); return onDeviceStatus(); },
   startOnDeviceDownload: startDownload,
   previewImport,
   async importWithMapping(file, mapping): Promise<Transaction[]> {

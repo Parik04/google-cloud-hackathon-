@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { CloudOff, Lock } from 'lucide-react'
+import { CloudOff, Lock, ShieldCheck } from 'lucide-react'
 import { Link, Navigate, useBeforeUnload, useBlocker, useNavigate } from 'react-router-dom'
 import { Button, ButtonLink } from '../components/Button'
 import { GlassPetalProgress } from '../components/GlassPetalProgress'
 import { RecentTransactions } from '../components/RecentTransactions'
 import { StatementReviewLayout } from '../components/StatementReviewLayout'
 import { useStatementFlow } from '../hooks/useStatementFlow'
+import { useNetworkWatch } from '../hooks/useNetworkWatch'
 import type { StatementResult } from '../hooks/useStatementFlow'
 import type { Transaction } from '../types'
 import './CategorizationPage.css'
@@ -95,6 +96,9 @@ function CategorizationScreen({ statement }: { statement: StatementResult }) {
   const pace = Math.min(1, Math.max(0, (now - startedAt) / MIN_VISIBLE_MS))
   const shownFraction = Math.min(actualFraction, pace)
   const shownComplete = complete && pace >= 1
+  // Independent check: requests to other servers from the moment analysis starts until the success tick
+  // (the browser's own network log, not Artha's counters).
+  const network = useNetworkWatch(!simulated && !shownComplete && !error)
   useEffect(() => {
     if (shownComplete || error || pace >= 1) return
     const timer = window.setInterval(() => setNow(performance.now()), PACE_TICK_MS)
@@ -141,6 +145,14 @@ function CategorizationScreen({ statement }: { statement: StatementResult }) {
             <p className="categorization__status text-muted" data-cloud-calls={observed.cloudCalls ?? 0}>
               <CloudOff size={14} aria-hidden="true" style={{ display: 'inline', verticalAlign: '-2px' }} /> Cloud calls: <strong>{observed.cloudCalls ?? 0}</strong>
               {(observed.onDevice ?? 0) > 0 && <> · on-device: <strong>{observed.onDevice}</strong></>}
+            </p>
+          )}
+          {!simulated && observed && network.supported && (
+            <p className="categorization__status text-muted" data-network-requests={network.count}
+              title="Measured by your browser's own network log (Resource Timing), not by Artha's code">
+              <ShieldCheck size={14} aria-hidden="true" style={{ display: 'inline', verticalAlign: '-2px' }} />{' '}
+              Requests to other servers during analysis: <strong>{network.count}</strong>
+              {network.count > 0 && <> ({network.hosts.join(', ')})</>}
             </p>
           )}
           <p className="categorization__status text-muted" role="status">
