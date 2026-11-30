@@ -9,6 +9,7 @@ import { aggregate, buildPayload } from './aggregate';
 import { generatePlan, insights } from './plan';
 import { personalize } from './planCore';
 import { clearAll } from './store';
+import { savePlan } from './cloudSave';
 
 const CURRENCY_KEY = 'artha.currency';
 let currency = (typeof localStorage !== 'undefined' && localStorage.getItem(CURRENCY_KEY)) || 'USD';
@@ -33,9 +34,7 @@ export const realApi: PaisaApi = {
   buildPayload,
   generatePlan,
   personalize,
-  async savePlan() {
-    // Phase 5: Firestore users/{uid}/plans.
-  },
+  savePlan,
   async deleteAllLocalData() {
     await clearAll();
     try { localStorage.removeItem(CURRENCY_KEY); } catch { /* ignore */ }
