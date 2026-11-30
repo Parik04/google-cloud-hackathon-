@@ -17,7 +17,7 @@ export async function savePlan(payload: CloudPayload, plan: Plan): Promise<void>
       createdAt: serverTimestamp(),
     });
   } catch (e) {
-    console.warn('[artha] savePlan failed', e);
+    if (import.meta.env.DEV) console.warn('[artha] savePlan failed', e);
     throw e; // the UI shows an error with a retry button
   }
 }

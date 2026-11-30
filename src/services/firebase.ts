@@ -19,7 +19,7 @@ if (import.meta.env.VITE_APPCHECK === 'true' || import.meta.env.VITE_RECAPTCHA_K
       isTokenAutoRefreshEnabled: true,
     });
   } catch (e) {
-    console.warn('[artha] App Check init failed; continuing without it', e);
+    if (import.meta.env.DEV) console.warn('[artha] App Check init failed; continuing without it', e);
   }
 }
 
@@ -37,7 +37,7 @@ let booting: Promise<void> | null = null;
 /** Anonymous sign-in + Remote Config fetch. Idempotent; never rejects. */
 export function boot(): Promise<void> {
   booting ??= Promise.all([
-    signInAnonymously(auth).catch((e) => console.warn('[artha] anonymous sign-in failed', e)),
+    signInAnonymously(auth).catch((e) => { if (import.meta.env.DEV) console.warn('[artha] anonymous sign-in failed', e); }),
     fetchAndActivate(rc).catch(() => {}),
   ]).then(() => {});
   return booting;

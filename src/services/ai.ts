@@ -54,11 +54,16 @@ export async function startDownload(onPct: (pct: number) => void): Promise<void>
 }
 
 export type Where = 'device' | 'cloud' | 'prefer_device';
-const MODES = {
-  device: InferenceMode.ONLY_ON_DEVICE,
-  cloud: InferenceMode.ONLY_IN_CLOUD,
-  prefer_device: InferenceMode.PREFER_ON_DEVICE,
-} as const;
+
+/** A cloud call failed twice (once + one retry). The UI can show `message` with a retry button. */
+export class CloudUnavailableError extends Error {
+  readonly causeError: unknown;
+  constructor(causeError: unknown) {
+    super('The cloud AI service is unreachable right now. Check your connection and try again.');
+    this.name = 'CloudUnavailableError';
+    this.causeError = causeError;
+  }
+}
 
 /** Firebase Schema -> plain JSON Schema for Chrome's responseConstraint. */
 function toJsonSchema(schema: Schema): object {
@@ -69,19 +74,9 @@ function toJsonSchema(schema: Schema): object {
   });
 }
 
-export async function generate(
-  where: Where,
-  prompt: string,
-  schema?: Schema,
-): Promise<{ text: string; source: InferenceSource }> {
-  await boot();
-  // Privacy guard: without window.LanguageModel the SDK silently routes ONLY_ON_DEVICE to the cloud.
-  if (where === 'device') {
-    const status = await onDeviceStatus();
-    if (status !== 'available') throw new OnDeviceUnavailableError(status);
-  }
-  const model = getGenerativeModel(ai, {
-    mode: MODES[where],
+function model(mode: (typeof InferenceMode)[keyof typeof InferenceMode], schema?: Schema) {
+  return getGenerativeModel(ai, {
+    mode,
     inCloudParams: {
       model: getValue(rc, 'cloud_model').asString() || 'gemini-3.5-flash-lite',
       generationConfig: schema ? { responseMimeType: 'application/json', responseSchema: schema } : undefined,
@@ -91,12 +86,55 @@ export async function generate(
       promptOptions: schema ? { responseConstraint: toJsonSchema(schema) } : undefined,
     },
   });
-  if (where === 'cloud') cloudCalls++;
-  const res = await model.generateContent(prompt);
-  const source: InferenceSource = res.response.inferenceSource ?? (where === 'cloud' ? 'in_cloud' : 'on_device');
-  if (where === 'prefer_device' && source === 'in_cloud') cloudCalls++;
-  if (where === 'device' && source !== 'on_device') {
+}
+
+/** ONLY_ON_DEVICE. Refuses to run unless Chrome reports the model 'available' (privacy guard: without
+ *  window.LanguageModel the SDK would silently route ONLY_ON_DEVICE requests to the cloud). */
+async function onDevice(prompt: string, schema?: Schema): Promise<string> {
+  const status = await onDeviceStatus();
+  if (status !== 'available') throw new OnDeviceUnavailableError(status);
+  const res = await model(InferenceMode.ONLY_ON_DEVICE, schema).generateContent(prompt);
+  if (res.response.inferenceSource && res.response.inferenceSource !== 'on_device') {
     throw new Error('Invariant violated: device-only request was served in the cloud');
   }
-  return { text: res.response.text(), source };
+  return res.response.text();
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** ONLY_IN_CLOUD with one retry after a short backoff. */
+async function inCloud(prompt: string, schema?: Schema): Promise<string> {
+  cloudCalls++;
+  let last: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt) await sleep(1200);
+    try {
+      return (await model(InferenceMode.ONLY_IN_CLOUD, schema).generateContent(prompt)).response.text();
+    } catch (e) {
+      last = e;
+    }
+  }
+  throw new CloudUnavailableError(last);
+}
+
+/**
+ * - 'device': ONLY_ON_DEVICE, never the cloud (raw-data steps: mapping fallback, categorization).
+ * - 'cloud': ONLY_IN_CLOUD (CloudPayload only).
+ * - 'prefer_device': on-device if available and it succeeds, otherwise the cloud (aggregates only).
+ */
+export async function generate(
+  where: Where,
+  prompt: string,
+  schema?: Schema,
+): Promise<{ text: string; source: InferenceSource }> {
+  await boot();
+  if (where === 'device') return { text: await onDevice(prompt, schema), source: 'on_device' };
+  if (where === 'prefer_device' && (await onDeviceStatus()) === 'available') {
+    try {
+      return { text: await onDevice(prompt, schema), source: 'on_device' };
+    } catch {
+      /* fall through to the cloud: this mode only ever carries aggregates */
+    }
+  }
+  return { text: await inCloud(prompt, schema), source: 'in_cloud' };
 }
