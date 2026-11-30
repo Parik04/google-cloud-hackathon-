@@ -2,16 +2,17 @@
 import { CATEGORIES, type Aggregates, type Category, type CloudPayload, type Plan, type PlanAction, type PersonalizedAction, type Transaction } from '../types';
 import { averageSpend } from './aggregate';
 
-/** Whole months from today until the target date (at least 1). */
+/** Months from today until the target date, from the day count (so 30 Nov → 28 Feb is 3 months). At least 1. */
 export function monthsUntil(targetDate: string, today = new Date()): number {
-  const t = new Date(`${targetDate}T00:00:00Z`);
-  const m = (t.getUTCFullYear() - today.getUTCFullYear()) * 12 + (t.getUTCMonth() - today.getUTCMonth()) + (t.getUTCDate() >= today.getUTCDate() ? 0 : -1);
-  return Math.max(1, m);
+  const t = Date.parse(`${targetDate}T00:00:00Z`);
+  const now = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  return Math.max(1, Math.round((t - now) / 864e5 / 30.4375));
 }
 
 /** Computed locally (deterministic) instead of trusting the model's arithmetic. */
 export function monthlySavingsNeeded(p: CloudPayload, today = new Date()): number {
-  return Math.round(p.goal.targetAmount / monthsUntil(p.goal.targetDate, today));
+  // Rounded up to the cent so months × monthly always covers the target.
+  return Math.ceil((p.goal.targetAmount * 100) / monthsUntil(p.goal.targetDate, today)) / 100;
 }
 
 /** Average monthly income minus average monthly spending (excluding investments), from the payload. */

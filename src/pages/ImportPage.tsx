@@ -7,7 +7,8 @@ import { GlassSquares } from '../components/GlassSquares'
 import { ImportPreviewIndicator } from '../components/ImportPreviewIndicator'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { Wordmark } from '../components/Wordmark'
-import { useImportPreview } from '../hooks/useImportPreview'
+import { SAMPLE_NAMES, useImportPreview, type SampleName } from '../hooks/useImportPreview'
+import { OnDeviceStatus } from '../components/OnDeviceStatus'
 import { useStatementFlow } from '../hooks/useStatementFlow'
 import './ImportPage.css'
 
@@ -51,9 +52,10 @@ export function ImportPage() {
   }, [key])
 
   useEffect(() => {
-    if (new URLSearchParams(search).get('sample') !== '1' || autoSampleKey.current === key) return
+    const sample = new URLSearchParams(search).get('sample')
+    if (!sample || autoSampleKey.current === key) return
     autoSampleKey.current = key
-    void previewSample()
+    void previewSample(SAMPLE_NAMES.includes(sample as SampleName) ? sample as SampleName : 'india')
   }, [key, search, previewSample])
 
   useEffect(() => {
@@ -162,11 +164,23 @@ export function ImportPage() {
         >
           Try with sample data <span aria-hidden="true">→</span>
         </button>
+        {import.meta.env.VITE_USE_MOCK === 'false' && (
+          <p className="statement-import__privacy text-muted">
+            <span>Sample statement:</span>
+            {SAMPLE_NAMES.map((name) => (
+              <button key={name} type="button" className="text-accent" aria-disabled={busy}
+                onClick={() => { if (!busy) void previewSample(name) }}>
+                {{ india: 'India (INR)', us: 'US (USD)', uk: 'UK (GBP)' }[name]}
+              </button>
+            ))}
+          </p>
+        )}
 
         <p className="statement-import__privacy text-muted">
           <Lock size={14} aria-hidden="true" />
           <span>Your finances stay yours.</span>
         </p>
+        <OnDeviceStatus />
 
         <p role="status" className="statement-import__feedback text-muted">
           {(busy || state.status === 'ready') && (

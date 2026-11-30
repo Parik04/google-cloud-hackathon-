@@ -7,7 +7,7 @@ export type ApprovedPlan = { status: 'complete'; receipt: PreparedReceipt; paylo
   generatedOn: string; saveStatus: 'idle' | 'pending' | 'saved' | 'error' }
 type Consent = { status: 'idle' }
   | { status: 'pending'; receipt: PreparedReceipt | null }
-  | { status: 'error'; receipt: PreparedReceipt }
+  | { status: 'error'; receipt: PreparedReceipt; message?: string }
   | ApprovedPlan
 
 export function createPlanConsent(generatePlan: PaisaApi['generatePlan']) {
@@ -40,8 +40,9 @@ export function createPlanConsent(generatePlan: PaisaApi['generatePlan']) {
       if (getSnapshot() !== request) return false
       publish({ status: 'complete', receipt, payload, plan, source, generatedOn: localCalendarDate(new Date()), saveStatus: saving ? 'pending' : 'idle' })
       return true
-    } catch {
-      if (getSnapshot() === request) publish({ status: 'error', receipt })
+    } catch (error) {
+      const message = error instanceof Error && error.name === 'CloudUnavailableError' ? error.message : undefined
+      if (getSnapshot() === request) publish({ status: 'error', receipt, message })
       return false
     } finally {
       const current = getSnapshot()

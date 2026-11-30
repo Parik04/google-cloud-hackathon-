@@ -125,10 +125,10 @@ export function parseMockDate(text: string, format: DateFormat) {
   if (yearFirst) {
     [, year, month, day] = yearFirst
   } else {
-    const dayOrMonthFirst = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(input)
+    const dayOrMonthFirst = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})$/.exec(input)
     if (!dayOrMonthFirst || format === 'YMD') return undefined
     const [, first, second, last] = dayOrMonthFirst
-    year = last
+    year = last.length === 2 ? `20${last}` : last // two-digit years, e.g. HDFC "01/08/26"
     month = format === 'DMY' ? second : first
     day = format === 'DMY' ? first : second
   }

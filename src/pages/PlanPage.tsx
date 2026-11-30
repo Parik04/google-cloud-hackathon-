@@ -92,7 +92,7 @@ function ActionCard({ action, merchants, index, money }: {
 }
 
 function PlanScreen({ approved }: { approved: ApprovedPlan }) {
-  const { plan, payload, receipt, saveStatus } = approved
+  const { plan, payload, receipt, saveStatus, source } = approved
   const { planConsent } = useStatementFlow()
   const [retry, setRetry] = useState<{ plan: typeof plan; receipt: typeof receipt; result: ReturnType<typeof personalizeApprovedPlan> }>()
   const { goal, aggregates: { currency } } = payload
@@ -119,6 +119,13 @@ function PlanScreen({ approved }: { approved: ApprovedPlan }) {
             <div><dt className="text-muted">Target date</dt><dd><time dateTime={goal.targetDate}>{formatDate(goal.targetDate)}</time></dd></div>
           </dl>
           <p>{plan.summary}</p>
+          {!mockMode && (
+            <p className="text-muted plan__note" data-source={source}>
+              {source === 'in_cloud'
+                ? 'Written by cloud Gemini from your Privacy Receipt only (rounded totals and your goal). The merchants under each step were added on this device.'
+                : 'Written on this device.'}
+            </p>
+          )}
           <p className="text-muted plan__note">Feasibility is an estimate based on historical cash flow. Transfers, investments and incomplete statement periods can affect it.{goal.kind === 'pay_off_debt' && ' The debt calculation excludes interest.'}</p>
         </section>
         <TargetSchedule approved={approved} money={money} axisMoney={axisMoney} />

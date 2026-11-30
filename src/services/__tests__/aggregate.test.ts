@@ -138,7 +138,9 @@ describe('plan parsing and personalization', () => {
     const now = new Date('2026-11-30T00:00:00Z');
     expect(monthsUntil('2027-06-30', now)).toBe(7);
     expect(monthsUntil('2026-12-01', now)).toBe(1);
-    expect(monthlySavingsNeeded(p, now)).toBe(Math.round(50000 / 7));
+    expect(monthsUntil('2027-02-28', now)).toBe(3); // month-end: 30 Nov -> 28 Feb
+    expect(monthsUntil('2027-05-30', now)).toBe(6);
+    expect(monthlySavingsNeeded(p, now)).toBe(7142.86);
   });
 
   it('rejects a plan with no usable actions', () => {

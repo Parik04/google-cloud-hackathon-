@@ -156,7 +156,7 @@ function ReceiptScreen({ receipt }: { receipt: PreparedReceipt }) {
       </nav>
       <p className="statement-review__feedback text-muted" role="status">{loading
         ? consent.receipt === receipt ? 'Generating your plan…' : 'Finishing a previous request…' : ''}</p>
-      {failed && <p className="statement-review__feedback is-error" role="alert">Your plan couldn’t be generated. Please try again.</p>}
+      {failed && <p className="statement-review__feedback is-error" role="alert">{(consent.status === 'error' && consent.message) || 'Your plan couldn’t be generated. Please try again.'}</p>}
     </StatementReviewLayout>
   )
 }

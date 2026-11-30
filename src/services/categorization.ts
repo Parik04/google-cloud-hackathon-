@@ -2,7 +2,7 @@ import type { CategorizeProgress, Transaction } from '../types.ts'
 import type { PaisaApi } from './api.ts'
 
 type Statement = { transactions: Transaction[] }
-type Progress = { done: number; total: number; recent: Transaction[] }
+type Progress = { done: number; total: number; recent: Transaction[]; cloudCalls?: number; onDevice?: number; uncategorized?: number }
 
 export type CategorizationState =
   | { status: 'idle' }
@@ -63,6 +63,9 @@ export function createCategorization(categorize: PaisaApi['categorize']) {
           done: update.done,
           total: update.total,
           recent: update.latest.length ? recentTransactions(progress.recent, update.latest) : progress.recent,
+          cloudCalls: update.cloudCalls,
+          onDevice: update.bySource?.on_device,
+          uncategorized: update.bySource?.uncategorized,
         }
         publish({ statement, status: 'running', ...progress })
       }
@@ -72,6 +75,8 @@ export function createCategorization(categorize: PaisaApi['categorize']) {
         publish({
           status: 'complete', statement, transactions, recent: progress.recent,
           done: transactions.length, total: transactions.length,
+          cloudCalls: progress.cloudCalls, onDevice: progress.onDevice,
+          uncategorized: transactions.filter((t) => t.categorySource === 'uncategorized').length,
         })
       } catch {
         if (currentRun !== token) return

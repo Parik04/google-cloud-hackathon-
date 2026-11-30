@@ -39,10 +39,11 @@ function InsightsPanel({ aggregate }: { aggregate: Aggregates }) {
       {aggregate.months.length === 0 ? <p className="dashboard__empty text-muted">No transactions in the selected dates.</p>
         : response?.aggregate !== aggregate ? <p role="status" className="dashboard__empty text-muted">Loading insights…</p>
         : 'error' in response ? <p role="alert" className="statement-review__feedback is-error">Insights couldn’t be loaded.</p>
-        : <ul className="dashboard__insights">{response.values.map(({ text }, index) => {
+        : <ul className="dashboard__insights">{response.values.map(({ text, source }, index) => {
           const Icon = insightIcons[index % insightIcons.length]
           return <li className="statement-import__panel dashboard__glass dashboard__insight" key={`${index}-${text}`}>
-            <Icon size={19} aria-hidden="true" /><p>{text.replace(/^Simulated insight\. /, '')}</p>
+            <Icon size={19} aria-hidden="true" /><p>{text.replace(/^Simulated insight\. /, '')}
+              {!simulated && <small className="text-muted" data-source={source}>{' '}· {source === 'on_device' ? 'on-device' : 'cloud, from rounded totals only'}</small>}</p>
           </li>
         })}</ul>}
     </section>

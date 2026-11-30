@@ -156,6 +156,14 @@ ${[headers, ...sample.slice(0, 3)].map((r) => r.join(' | ')).join('\n')}`;
 const isComplete = (m: Partial<ColumnMapping>) => !!(m.date && m.description && (m.amount || (m.debit && m.credit)));
 
 // ---------- public API ----------
+/** Header + transaction rows (preamble and separator lines removed), each row padded/trimmed to the header. */
+export async function readTable(src: Source): Promise<{ headers: string[]; rows: string[][] }> {
+  const t = parseTable(await readText(src));
+  const n = t.headers.length;
+  const rows = t.rows.filter(isDataRow).map((r) => Array.from({ length: n }, (_, i) => r[i] ?? ''));
+  return { headers: t.headers, rows };
+}
+
 export async function previewImport(src: Source): Promise<ImportPreview> {
   const t = parseTable(await readText(src));
   const warnings: string[] = [];

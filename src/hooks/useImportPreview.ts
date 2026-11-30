@@ -1,10 +1,14 @@
 import { useCallback, useRef, useState } from 'react'
 import { api } from '../services/api'
 import { readMockCsv } from '../services/mockCsv'
+import { readTable } from '../services/importer'
 import { createMockSampleFile } from '../services/mockSample'
 import { assessStatement, createReviewSelection } from '../services/statementReview'
 import type { Categorization } from '../services/categorization'
 import type { StatementDraft, StatementResult, StatementSource } from './useStatementFlow'
+
+export type SampleName = 'india' | 'us' | 'uk'
+export const SAMPLE_NAMES: readonly SampleName[] = ['india', 'us', 'uk']
 
 type PreviewState =
   | { status: 'idle' }
@@ -41,7 +45,8 @@ export function useImportPreview(onStart: () => void, afterPendingWork: Categori
     setState({ status: 'loading', requestId })
     try {
       const preview = await api.previewImport(file)
-      const csv = await readMockCsv(file)
+      // Real pipeline: use the importer's table (skips bank preamble lines); mock mode keeps the strict parser.
+      const csv = import.meta.env.VITE_USE_MOCK === 'false' ? await readTable(file) : await readMockCsv(file)
       const selection = createReviewSelection(preview)
       const draft: StatementDraft = { source, file, csv, preview, selection }
       let result: StatementResult | undefined
@@ -67,7 +72,18 @@ export function useImportPreview(onStart: () => void, afterPendingWork: Categori
     }
   }, [afterPendingWork, onStart])
 
-  const previewSample = useCallback(() => previewFiles([createMockSampleFile()], 'sample'), [previewFiles])
+  // Real pipeline: the synthetic statements in public/samples (fictional people and companies).
+  const previewSample = useCallback(async (name: SampleName = 'india') => {
+    if (import.meta.env.VITE_USE_MOCK !== 'false') return previewFiles([createMockSampleFile()], 'sample')
+    try {
+      const response = await fetch(`/samples/${name}.csv`)
+      if (!response.ok) throw new Error(String(response.status))
+      const text = await response.text()
+      return previewFiles([new File([text], `${name}.csv`, { type: 'text/csv' })], 'sample')
+    } catch {
+      setState({ status: 'error', message: 'The sample statement could not be loaded. Try again.' })
+    }
+  }, [previewFiles])
 
   return { state, previewFiles, previewSample }
 }

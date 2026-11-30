@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Lock } from 'lucide-react'
+import { CloudOff, Lock } from 'lucide-react'
 import { Link, Navigate, useBeforeUnload, useBlocker, useNavigate } from 'react-router-dom'
 import { Button, ButtonLink } from '../components/Button'
 import { GlassPetalProgress } from '../components/GlassPetalProgress'
@@ -106,6 +106,12 @@ function CategorizationScreen({ statement }: { statement: StatementResult }) {
         <section className="categorization__progress" aria-label="Categorization progress">
           <GlassPetalProgress percentage={percentage} complete={complete} settled={settled} onSettled={settle} />
           <p className="categorization__count financial-data">{done} of {total} transactions processed</p>
+          {!simulated && observed && (
+            <p className="categorization__status text-muted" data-cloud-calls={observed.cloudCalls ?? 0}>
+              <CloudOff size={14} aria-hidden="true" /> Cloud calls: <strong>{observed.cloudCalls ?? 0}</strong>
+              {(observed.onDevice ?? 0) > 0 && <> · on-device: <strong>{observed.onDevice}</strong></>}
+            </p>
+          )}
           <p className="categorization__status text-muted" role="status">
             {complete ? 'Categorization complete' : error ? '' : 'Organizing your spending…'}
           </p>
@@ -129,6 +135,14 @@ function CategorizationScreen({ statement }: { statement: StatementResult }) {
           <Lock size={14} aria-hidden="true" />
           <span>Processing securely on your device.</span>
         </p>
+        {!simulated && complete && (state?.uncategorized ?? 0) > 0 && (
+          <p className="categorization__privacy text-muted">
+            <span>
+              {(state?.onDevice ?? 0) > 0 ? '' : 'On-device AI isn’t available in this browser, so only known merchants were categorized. '}
+              {state?.uncategorized} transactions are uncategorized; you can set their category on the dashboard.
+            </span>
+          </p>
+        )}
         {simulated && <p className="categorization__simulation text-muted">Simulated categorization</p>}
       </div>
       {blocker.state === 'blocked' && (
