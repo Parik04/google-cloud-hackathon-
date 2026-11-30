@@ -1,16 +1,60 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --color-accent-50: #ecfdf5;
-  --color-accent-100: #d1fae5;
-  --color-accent-500: #10b981;
-  --color-accent-600: #059669;
-  --color-accent-700: #047857;
-  --color-accent-800: #065f46;
-  --color-accent-900: #064e3b;
+:root {
+  color-scheme: light dark;
+  --artha-background: light-dark(#E8EAF2, #10111B);
+  --artha-surface: light-dark(#F1F2F7, #1C1E2E);
+  --artha-accent: light-dark(#4F46C8, #A5A6FF);
+  --artha-text: light-dark(#1C2035, #F0F0FA);
+  --artha-text-secondary: light-dark(#565D74, #A4A8BF);
+  --artha-wordmark-period: light-dark(#292078, #7465F4);
+  --artha-button-text: light-dark(#FFFFFF, #10111B);
 }
 
-body {
-  @apply bg-gray-50 text-gray-900 font-sans antialiased;
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--artha-background);
+  --color-surface: var(--artha-surface);
+  --color-accent: var(--artha-accent);
+  --color-ink: var(--artha-text);
+  --color-muted: var(--artha-text-secondary);
+  --color-wordmark-period: var(--artha-wordmark-period);
+  --color-on-accent: var(--artha-button-text);
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display Variable", Georgia, serif;
+  --spacing: 0.25rem;
+  --radius-control: 0.75rem;
+  --radius-panel: 1.25rem;
+  --default-transition-duration: 150ms;
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-canvas font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2 {
+    @apply font-display;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--artha-accent);
+    outline-offset: 4px;
+  }
+}
+
+@utility financial-data {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums lining-nums;
 }

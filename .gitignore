@@ -27,3 +27,8 @@ dist-ssr
 .env
 *.real.csv
 /private/
+
+# from artha-frontend
+# Local environment files and private data
+.env.*
+!.env.example

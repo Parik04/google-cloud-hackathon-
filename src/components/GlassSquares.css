@@ -1,0 +1,27 @@
+@media (prefers-reduced-motion: no-preference) {
+  .glass-squares__piece {
+    transform-box: view-box;
+    animation: glass-squares-enter 1500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Cancel each square's rotation and move its center to the viewBox center. */
+  .glass-squares__piece--rear {
+    transform-origin: 56.5px 53.5px;
+    --glass-squares-start: translate(15.5px, 2.5px) rotate(18deg);
+  }
+
+  .glass-squares__piece--front {
+    transform-origin: 87.5px 58.5px;
+    --glass-squares-start: translate(-15.5px, -2.5px) rotate(-18deg);
+  }
+}
+
+@keyframes glass-squares-enter {
+  from {
+    transform: var(--glass-squares-start);
+  }
+
+  to {
+    transform: translate(0, 0) rotate(0);
+  }
+}

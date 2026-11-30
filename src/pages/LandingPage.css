@@ -1,0 +1,170 @@
+.landing {
+  --landing-base: light-dark(
+    var(--artha-background),
+    color-mix(in srgb, var(--artha-background) 72%, #252662)
+  );
+  --landing-edge: light-dark(#bbb7f333, #5c43b865);
+  --landing-wave: light-dark(#c3bcf347, #0c10216b);
+
+  position: relative;
+  isolation: isolate;
+  min-block-size: 100dvh;
+  background:
+    radial-gradient(ellipse 38% 47% at 103% 25%, var(--landing-edge), transparent 82%),
+    radial-gradient(ellipse 35% 28% at -6% 49%, var(--landing-edge), transparent 85%),
+    radial-gradient(ellipse 74% 57% at 7% 112%, var(--landing-edge), transparent 80%),
+    linear-gradient(139deg, var(--landing-base) 40%, light-dark(#d9d7f1, #29255b));
+}
+
+@supports (clip-path: shape(from 0 0, line to 100% 0, close)) {
+  .landing::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 38% 34% at 0% 105%, var(--landing-edge), transparent 90%),
+      linear-gradient(180deg, var(--landing-wave), transparent 112%);
+    clip-path: shape(
+      from 0% 42%,
+      curve to 25% 64% with 10% 48% / 12% 67%,
+      curve to 78% 43% with 42% 60% / 62% 50%,
+      curve to 100% 23.5% with 89% 39% / 93% 26%,
+      line to 100% 100%,
+      line to 0% 100%,
+      close
+    );
+  }
+}
+
+.landing-container {
+  inline-size: min(calc(100% - 2.5rem), 96rem);
+  margin-inline: auto;
+}
+
+.landing-header {
+  padding-block-start: clamp(1.25rem, 2.25vw, 2.5rem);
+}
+
+.landing-wordmark {
+  font-family: var(--font-sans);
+  font-size: clamp(2.25rem, 3.5vw, 3.875rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: light-dark(var(--artha-text), #d8d5f6);
+}
+
+.landing-nav {
+  column-gap: clamp(1.25rem, 4vw, 4.5rem);
+  font-size: clamp(0.875rem, 1.45vw, 1.625rem);
+}
+
+.landing-theme-toggle {
+  inline-size: clamp(2.75rem, 3.75vw, 4.25rem);
+  block-size: clamp(2.75rem, 3.75vw, 4.25rem);
+  padding: 0;
+  border-radius: clamp(var(--radius-control), 1.4vw, 1.5rem);
+  border-color: color-mix(in srgb, var(--artha-accent) 25%, transparent);
+  background-color: color-mix(in srgb, var(--artha-surface) 74%, transparent);
+}
+
+.landing-theme-toggle svg {
+  inline-size: clamp(1.125rem, 1.55vw, 1.75rem);
+  block-size: auto;
+}
+
+.landing-hero {
+  gap: clamp(2rem, 3.5vw, 4rem);
+  padding-block: clamp(3.25rem, 8.5vh, 5rem) 3rem;
+}
+
+.landing-heading {
+  font-size: clamp(2.65rem, 5.9vw, 6.625rem);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+}
+
+.landing-description {
+  max-inline-size: 29ch;
+  margin-block-start: clamp(1.375rem, 2.2vw, 2.5rem);
+  font-size: clamp(1rem, 1.7vw, 1.875rem);
+  line-height: 1.36;
+  color: light-dark(
+    var(--artha-text-secondary),
+    color-mix(in srgb, var(--artha-text-secondary), var(--artha-text) 58%)
+  );
+}
+
+.landing-actions {
+  column-gap: clamp(1.375rem, 2.65vw, 3rem);
+  margin-block-start: clamp(1.75rem, 2.65vw, 3rem);
+}
+
+.landing-start {
+  --landing-button-start: light-dark(var(--artha-accent), #7057dc);
+  --landing-button-end: light-dark(#3b32a6, #5035c6);
+
+  min-block-size: clamp(3rem, 4.7vw, 5.25rem);
+  padding-inline: clamp(1.25rem, 2.55vw, 2.875rem);
+  gap: clamp(0.5rem, 0.9vw, 1rem);
+  border-radius: clamp(var(--radius-control), 1.4vw, 1.5rem);
+  border-color: color-mix(in srgb, var(--artha-accent) 75%, transparent);
+  background-image: linear-gradient(155deg, var(--landing-button-start) 18%, var(--landing-button-end) 88%);
+  color: light-dark(var(--artha-button-text), var(--artha-text));
+  font-size: clamp(1rem, 1.62vw, 1.8125rem);
+  font-weight: 500;
+}
+
+.landing-start svg {
+  inline-size: clamp(1.125rem, 1.5vw, 1.6875rem);
+  block-size: auto;
+}
+
+.landing-sample {
+  font-size: clamp(0.875rem, 1.45vw, 1.625rem);
+  font-weight: 500;
+}
+
+.landing-illustration {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: 12rem;
+  aspect-ratio: 1.45;
+}
+
+.landing-illustration-artwork {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+@media (min-width: 48rem) {
+  .landing-container {
+    inline-size: min(84%, 96rem);
+  }
+
+  .landing-hero {
+    padding-inline-start: min(0.55vw, 0.625rem);
+  }
+
+  .landing-illustration {
+    position: relative;
+  }
+
+  /* Align the visible artwork while retaining the PNG's transparent margins. */
+  .landing-illustration-artwork {
+    position: absolute;
+    inset-block-start: 46%;
+    inset-inline-start: 46.5%;
+    inline-size: 122%;
+    max-inline-size: none;
+    translate: -50% -50%;
+  }
+}
+
+@media (min-width: 90rem) {
+  .landing-illustration-artwork {
+    inset-inline-start: calc(46.5% + 40px);
+  }
+}

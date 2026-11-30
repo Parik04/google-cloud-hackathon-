@@ -1,0 +1,125 @@
+.preview-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  vertical-align: top;
+}
+
+.preview-indicator__label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  inline-size: 3.6em;
+  white-space: nowrap;
+}
+
+.preview-indicator__label > span {
+  grid-area: 1 / 1;
+}
+
+.preview-indicator__ready,
+.preview-indicator[data-phase='ready'] .preview-indicator__loading {
+  opacity: 0;
+}
+
+.preview-indicator[data-phase='ready'] .preview-indicator__label {
+  inline-size: 6.4em;
+}
+
+.preview-indicator[data-phase='ready'][data-imported='true'] .preview-indicator__label {
+  inline-size: 13.6em;
+}
+
+.preview-indicator[data-phase='ready'] .preview-indicator__ready {
+  opacity: 1;
+}
+
+.preview-indicator__icon {
+  flex: none;
+  color: var(--artha-accent);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.preview-indicator__ring,
+.preview-indicator__tick {
+  stroke-dasharray: 100px;
+}
+
+.preview-indicator__ring {
+  stroke-dashoffset: 27px;
+}
+
+.preview-indicator__tick {
+  visibility: hidden;
+}
+
+.preview-indicator[data-phase='ready'] .preview-indicator__ring {
+  stroke-dashoffset: 0;
+}
+
+.preview-indicator[data-phase='ready'] .preview-indicator__tick {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .preview-indicator__label {
+    transition: inline-size 280ms ease;
+  }
+
+  .preview-indicator__loading {
+    transition: opacity 160ms ease-out;
+  }
+
+  .preview-indicator[data-phase='ready'] .preview-indicator__ready {
+    transition: opacity 240ms ease 140ms;
+  }
+
+  .preview-indicator__spin,
+  .preview-indicator__brake {
+    transform-origin: center;
+    transform-box: view-box;
+  }
+
+  .preview-indicator__spin {
+    animation: preview-indicator-spin 900ms linear infinite;
+  }
+
+  .preview-indicator[data-phase='ready'] .preview-indicator__spin {
+    animation-play-state: paused;
+  }
+
+  /* Continue from the frozen angle at the spinner's speed, then ease to rest. */
+  .preview-indicator[data-phase='ready'] .preview-indicator__brake {
+    animation: preview-indicator-brake 280ms cubic-bezier(0.33, 0.67, 0.67, 1) forwards;
+  }
+
+  .preview-indicator[data-phase='ready'] .preview-indicator__ring {
+    animation: preview-indicator-close 280ms ease-out;
+  }
+
+  .preview-indicator[data-phase='ready'] .preview-indicator__tick {
+    animation: preview-indicator-draw 280ms ease-out 280ms backwards;
+  }
+}
+
+@keyframes preview-indicator-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes preview-indicator-brake {
+  to { transform: rotate(56deg); }
+}
+
+@keyframes preview-indicator-close {
+  from { stroke-dashoffset: 27px; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes preview-indicator-draw {
+  from { visibility: hidden; stroke-dashoffset: 100px; }
+  to { visibility: visible; stroke-dashoffset: 0; }
+}

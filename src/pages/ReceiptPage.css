@@ -1,0 +1,102 @@
+.receipt__emblem {
+  display: grid;
+  place-items: center;
+  inline-size: 4.375rem;
+  block-size: 4.375rem;
+  margin: 0 auto 0.875rem;
+  color: var(--artha-accent);
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--artha-accent) 20%, transparent));
+}
+
+.receipt__emblem svg { grid-area: 1 / 1; }
+.receipt__emblem svg:first-child { fill: color-mix(in srgb, var(--artha-accent) 15%, var(--artha-surface)); }
+.receipt__emblem svg:last-child { translate: 0 -0.125rem; }
+
+.receipt__privacy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block-start: clamp(1.5rem, 3.5vh, 2rem);
+}
+
+.statement-import__panel.receipt__panel { margin: 0; padding: clamp(1rem, 3vw, 1.65rem); }
+.receipt__panel h2 { display: flex; align-items: center; gap: 0.6rem; font-size: clamp(1.3rem, 2.7vw, 1.65rem); line-height: 1.25; }
+.receipt__panel h2 svg { flex: none; color: var(--artha-accent); }
+.receipt__privacy-grid ul { display: grid; gap: 0.35rem; list-style: disc; padding-inline-start: 1.2rem; margin-block-start: 0.8rem; font-size: 0.875rem; }
+.receipt__privacy-grid li::marker { color: var(--artha-accent); }
+.receipt__mock-note { margin-block-start: 0.8rem; font-size: 0.8125rem; }
+.statement-import__panel.receipt__summary { margin-block-start: 1rem; }
+
+.receipt__summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem 2rem;
+  margin-block: 1.15rem 1.35rem;
+}
+
+.receipt__summary h3 { font-size: 0.9375rem; font-weight: 650; }
+.receipt__summary-grid p { margin-block-start: 0.35rem; font-size: 0.8125rem; }
+.receipt__summary-grid dl { display: grid; gap: 0.45rem; margin-block-start: 0.7rem; font-size: 0.875rem; }
+.receipt__summary-grid dl div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 0.65rem; }
+.receipt__summary-grid dt { color: var(--artha-text-secondary); }
+.receipt__summary-grid dd { margin: 0; font-weight: 550; font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; }
+.receipt__summary-grid dt small { font-size: 0.75rem; }
+.receipt__details { min-inline-size: 0; border-block-start: 1px solid color-mix(in srgb, var(--artha-text-secondary) 25%, transparent); }
+.receipt__details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.receipt__details summary::-webkit-details-marker { display: none; }
+.receipt__details summary svg { flex: none; color: var(--artha-accent); }
+.receipt__details[open] summary svg { transform: rotate(180deg); }
+.receipt__hide-label,
+.receipt__exact[open] .receipt__view-label { display: none; }
+.receipt__exact[open] .receipt__hide-label { display: inline; }
+.receipt__exact pre,
+.receipt__table-scroll {
+  max-inline-size: 100%;
+  overflow: auto;
+  margin-block: 0.3rem 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--artha-surface);
+}
+.receipt__exact pre {
+  max-block-size: 20rem;
+  padding: 0.85rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.receipt__exact code { font: inherit; }
+.receipt__table-scroll table { min-inline-size: 100%; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.receipt__table-scroll :is(th, td) {
+  padding: 0.55rem 0.8rem;
+  border-block-end: 1px solid color-mix(in srgb, var(--artha-text-secondary) 20%, transparent);
+  white-space: nowrap;
+}
+.receipt__table-scroll :is(th, td):not(:first-child) { text-align: end; }
+.receipt__table-scroll tbody th { font-weight: 500; }
+.receipt__empty { padding-block: 0.25rem 0.75rem; font-size: 0.8125rem; }
+
+.statement-review__actions.receipt__navigation { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+.receipt__consent-note { font-size: 0.8125rem; text-align: center; }
+
+@media (max-width: 43rem) {
+  .receipt__privacy-grid, .receipt__summary-grid { grid-template-columns: minmax(0, 1fr); }
+  .statement-review__actions.receipt__navigation { grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.5rem; }
+  .receipt__consent-note { grid-row: 2; grid-column: 1 / -1; text-align: start; }
+  .receipt__navigation .statement-review__primary { text-align: center; }
+}
+
+@media (max-width: 22rem) {
+  .receipt__navigation .statement-review__primary { max-inline-size: 10rem; }
+  .receipt__summary-grid dl div { grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
+}
