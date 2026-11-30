@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4c4693"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#047857"/>
+    </marker>
+  </defs>
+
+  <!-- canvas -->
+  <rect width="1200" height="640" rx="18" fill="#ffffff"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#1e1b3a">Artha: Firebase AI Logic hybrid inference</text>
+  <text x="40" y="80" font-size="15" fill="#5b5875">Raw transactions never leave the browser. The cloud sees only the approved Privacy Receipt.</text>
+
+  <!-- device region -->
+  <rect x="30" y="104" width="760" height="506" rx="16" fill="#f4f2ff" stroke="#8b80f9" stroke-width="2"/>
+  <text x="54" y="136" font-size="16" font-weight="700" fill="#4c4693">ON YOUR DEVICE · Chrome + Gemini Nano</text>
+  <text x="54" y="157" font-size="13" fill="#6b6790">Works offline · "Cloud calls: 0" · "Requests to other servers during analysis: 0"</text>
+
+  <!-- step boxes -->
+  <g font-size="14" fill="#1e1b3a">
+    <rect x="54" y="178" width="200" height="84" rx="12" fill="#ffffff" stroke="#c9c4fb"/>
+    <text x="70" y="206" font-weight="700">Bank statement CSV</text>
+    <text x="70" y="228" fill="#5b5875">any bank, any country</text>
+    <text x="70" y="248" fill="#5b5875">preamble, dates, currency</text>
+
+    <rect x="290" y="178" width="220" height="84" rx="12" fill="#ffffff" stroke="#c9c4fb"/>
+    <text x="306" y="206" font-weight="700">Column mapping</text>
+    <text x="306" y="228" fill="#5b5875">heuristics, then Nano fallback</text>
+    <rect x="306" y="236" width="128" height="20" rx="10" fill="#ede9fe"/><text x="314" y="250" font-size="11" font-weight="700" fill="#4c4693">ONLY_ON_DEVICE</text>
+
+    <rect x="546" y="178" width="220" height="84" rx="12" fill="#ffffff" stroke="#c9c4fb"/>
+    <text x="562" y="206" font-weight="700">Categorization</text>
+    <text x="562" y="228" fill="#5b5875">rules → cache → Gemini Nano</text>
+    <rect x="562" y="236" width="196" height="20" rx="10" fill="#ede9fe"/><text x="570" y="250" font-size="11" font-weight="700" fill="#4c4693">ONLY_ON_DEVICE · no fallback</text>
+
+    <rect x="546" y="296" width="220" height="84" rx="12" fill="#ffffff" stroke="#c9c4fb"/>
+    <text x="562" y="324" font-weight="700">Local store (IndexedDB)</text>
+    <text x="562" y="346" fill="#5b5875">transactions + your</text>
+    <text x="562" y="366" fill="#5b5875">corrections, learned locally</text>
+
+    <rect x="290" y="296" width="220" height="84" rx="12" fill="#ffffff" stroke="#c9c4fb"/>
+    <text x="306" y="324" font-weight="700">Dashboard + aggregates</text>
+    <text x="306" y="346" fill="#5b5875">monthly totals per category</text>
+    <text x="306" y="366" fill="#5b5875">subscriptions, savings rate</text>
+
+    <rect x="54" y="296" width="200" height="84" rx="12" fill="#ffffff" stroke="#c9c4fb"/>
+    <text x="70" y="324" font-weight="700">Insights</text>
+    <text x="70" y="346" fill="#5b5875">rounded totals only</text>
+    <rect x="70" y="354" width="140" height="20" rx="10" fill="#ede9fe"/><text x="78" y="368" font-size="11" font-weight="700" fill="#4c4693">PREFER_ON_DEVICE</text>
+
+    <!-- privacy receipt -->
+    <rect x="290" y="420" width="476" height="76" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="306" y="448" font-weight="700" fill="#065f46">Privacy Receipt (you approve it)</text>
+    <text x="306" y="472" fill="#065f46">48 rounded numbers + goal · 0 merchants · 0 names · 0 dates</text>
+
+    <rect x="54" y="520" width="712" height="70" rx="12" fill="#ffffff" stroke="#c9c4fb"/>
+    <text x="70" y="548" font-weight="700">Local personalization</text>
+    <text x="70" y="572" fill="#5b5875">"Cut food delivery by ₹1,500/mo" + your own merchants: Swiggy ~₹2,767/mo, Zomato ~₹1,710/mo</text>
+  </g>
+
+  <!-- device arrows -->
+  <g stroke="#4c4693" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M254 220 H286"/>
+    <path d="M510 220 H542"/>
+    <path d="M656 262 V292"/>
+    <path d="M546 338 H514"/>
+    <path d="M290 338 H258"/>
+    <path d="M400 380 V416"/>
+  </g>
+
+  <!-- cloud region -->
+  <rect x="830" y="104" width="340" height="506" rx="16" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>
+  <text x="854" y="136" font-size="16" font-weight="700" fill="#1d4ed8">CLOUD · Firebase</text>
+  <g font-size="14" fill="#1e1b3a">
+    <rect x="854" y="400" width="292" height="112" rx="12" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="870" y="428" font-weight="700">Gemini via Firebase AI Logic</text>
+    <text x="870" y="450" fill="#5b5875">writes the savings plan from the</text>
+    <text x="870" y="470" fill="#5b5875">Privacy Receipt only</text>
+    <rect x="870" y="480" width="120" height="20" rx="10" fill="#dbeafe"/><text x="878" y="494" font-size="11" font-weight="700" fill="#1d4ed8">ONLY_IN_CLOUD</text>
+
+    <rect x="854" y="160" width="292" height="70" rx="12" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="870" y="188" font-weight="700">Hosting · Anonymous Auth</text>
+    <text x="870" y="212" fill="#5b5875">Remote Config (rules, model)</text>
+
+    <rect x="854" y="250" width="292" height="94" rx="12" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="870" y="278" font-weight="700">Cloud Firestore</text>
+    <text x="870" y="300" fill="#5b5875">saved plans: receipt + plan only</text>
+    <text x="870" y="322" fill="#5b5875">owner-only security rules</text>
+  </g>
+
+  <!-- crossing arrows -->
+  <g stroke-width="2.5" fill="none">
+    <path d="M766 458 H850" stroke="#047857" marker-end="url(#arrowGreen)"/>
+    <path d="M854 500 C 810 520, 800 540, 770 552" stroke="#4c4693" marker-end="url(#arrow)"/>
+  </g>
+  <text x="772" y="446" font-size="12" font-weight="700" fill="#047857">only this</text>
+  <text x="786" y="586" font-size="12" font-weight="700" fill="#4c4693">plan</text>
+</svg>

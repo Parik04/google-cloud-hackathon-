@@ -12,6 +12,15 @@ personalizes that plan with your own merchants, locally.
 - **Try it:** open the live app → *Try with sample data*, or pick **India / US / UK** (synthetic statements, fictional
   people and companies). Use desktop Chrome; Gemini Nano status is shown on the import page.
 
+![Artha architecture: on-device Gemini Nano for raw data, cloud Gemini only for the approved Privacy Receipt](docs/images/architecture.svg)
+
+| The Privacy Receipt: exactly what the cloud gets | The plan, personalized on your device |
+| --- | --- |
+| ![Privacy Receipt](docs/images/privacy-receipt.jpg) | ![Plan with your own merchants added locally](docs/images/plan-personalized.jpg) |
+
+While Gemini Nano categorizes, the screen shows **Cloud calls: 0** and **Requests to other servers during analysis: 0**.
+The second number comes from the browser's own network log (Resource Timing), not from Artha's code.
+
 ---
 
 ## How Firebase AI Logic hybrid inference is used

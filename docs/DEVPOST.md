@@ -9,6 +9,10 @@
 
 **Platform:** Web (Chrome)
 
+**Image gallery (upload in this order):** `docs/images/architecture.svg` (export as PNG if Devpost rejects SVG),
+`docs/images/privacy-receipt.jpg`, `docs/images/plan-personalized.jpg`, plus Rohan's categorization screenshot (Nano running,
+mid-spiral) and dashboard screenshot. Thumbnail: the categorization screenshot.
+
 **Links:** live app https://hybrid-ai-hackathon-61738.web.app · repo https://github.com/Parik04/google-cloud-hackathon- ·
 video **[FILL: YouTube link]**
 
@@ -25,8 +29,9 @@ kind of work a small on-device model can do. We wanted the useful AI without the
 
 1. **Import any bank CSV.** Artha skips the bank's preamble lines and detects the date, description and amount
    columns, the date format and the currency. Our samples cover India (HDFC-style), the US (Chase-style) and the UK.
-2. **Categorize on-device.** Gemini Nano, running in Chrome, sorts every merchant into 16 budget categories. A live
-   counter shows **Cloud calls: 0** while it works, and it keeps working with Wi-Fi off.
+2. **Categorize on-device.** Gemini Nano, running in Chrome, sorts every merchant into 16 budget categories. The
+   screen shows **Cloud calls: 0** and **Requests to other servers during analysis: 0**. That second number is read from the
+   browser's own network log, not our code, and it keeps working with Wi-Fi off.
 3. **Learn locally.** Fix a category once and Artha re-applies it to every transaction from that merchant, stored
    only in the browser.
 4. **The Privacy Receipt.** To make a savings plan, Artha shows exactly what will leave the device: for a 145-row
