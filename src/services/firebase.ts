@@ -29,7 +29,7 @@ export const rc = getRemoteConfig(app);
 rc.defaultConfig = {
   cloud_model: 'gemini-3.5-flash-lite', // SDK's default hybrid cloud model; override in Remote Config
   batch_size: 20,
-  merchant_rules: '{"swiggy":"dining_delivery","zomato":"dining_delivery","uber eats":"dining_delivery","doordash":"dining_delivery","deliveroo":"dining_delivery","netflix":"subscriptions","spotify":"subscriptions","uber":"transport","lyft":"transport","tfl":"transport","amazon":"shopping","tesco":"groceries","walmart":"groceries","bigbasket":"groceries","blinkit":"groceries"}',
+  merchant_rules: '{"swiggy":"dining_delivery","zomato":"dining_delivery","uber eats":"dining_delivery","doordash":"dining_delivery","deliveroo":"dining_delivery","netflix":"subscriptions","spotify":"subscriptions","uber":"transport","lyft":"transport","tfl":"transport","amazon prime":"subscriptions","prime video":"subscriptions","amazon":"shopping","tesco":"groceries","walmart":"groceries","bigbasket":"groceries","blinkit":"groceries"}',
 };
 export const ai = getAI(app, { backend: new GoogleAIBackend() });
 

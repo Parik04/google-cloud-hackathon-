@@ -97,6 +97,17 @@ describe('categorizeWith', () => {
   });
 });
 
+describe('built-in income rule', () => {
+  it('marks salary/payroll money-in as income without the model', async () => {
+    const { d, prompts } = deps({ status: async () => 'unavailable' });
+    const salary = { ...tx('acme tech', 95000), rawDescription: 'NEFT CR-ACME TECH PVT LTD-SALARY AUG' };
+    const refund = { ...tx('acme tech refund', 500), rawDescription: 'REFUND ACME TECH' };
+    const out = await categorizeWith(d, [salary, refund], () => {});
+    expect(out.map((t) => [t.category, t.categorySource])).toEqual([['income', 'rule'], [undefined, 'uncategorized']]);
+    expect(prompts).toHaveLength(0);
+  });
+});
+
 describe('helpers', () => {
   it('matchRule prefers the longest whole-word rule', () => {
     expect(matchRule('uber eats', RULES)).toBe('dining_delivery');

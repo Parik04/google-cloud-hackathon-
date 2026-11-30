@@ -40,14 +40,14 @@ export function aggregate(txns: Transaction[], currency: string): Aggregates {
   };
 }
 
-// Recurring, but not "subscriptions": rent, bills, savings, people, fees.
-const NOT_SUBSCRIPTIONS = new Set<Category>(['housing', 'utilities_bills', 'investments_savings', 'transfers_people', 'fees_interest', 'income']);
-
-/** Same merchant, 2+ charges, every gap 25–35 days, every amount within 10% of the average. */
+/**
+ * Merchants categorized 'subscriptions' that charge regularly: 2+ charges, every gap 25–35 days, every amount
+ * within 10% of the average. Uncategorized recurring charges (often rent or bills) are not counted.
+ */
 export function findSubscriptions(txns: Transaction[]): { count: number; monthlyTotal: number } {
   const byKey = new Map<string, Transaction[]>();
   for (const t of txns) {
-    if (t.amount < 0 && !(t.category && NOT_SUBSCRIPTIONS.has(t.category))) byKey.set(t.merchantKey, [...(byKey.get(t.merchantKey) ?? []), t]);
+    if (t.amount < 0 && t.category === 'subscriptions') byKey.set(t.merchantKey, [...(byKey.get(t.merchantKey) ?? []), t]);
   }
   let count = 0, total = 0;
   for (const list of byKey.values()) {

@@ -69,6 +69,9 @@ export function matchRule(key: string, rules: Record<string, Category>): Categor
 
 type Known = { c: Category; src: CategorySource };
 
+/** Built-in rule (local only): money in whose description says salary/payroll/wages is income. */
+export const INCOME_RE = /\b(salary|salaries|payroll|wages?|stipend)\b/i;
+
 export async function categorizeWith(
   deps: CategorizeDeps,
   txns: Transaction[],
@@ -87,6 +90,7 @@ export async function categorizeWith(
     const rule = matchRule(t.merchantKey, deps.rules);
     if (cached) known.set(t.merchantKey, { c: cached.category, src: cached.source === 'user' ? 'user' : 'cache' });
     else if (rule) known.set(t.merchantKey, { c: rule, src: 'rule' });
+    else if (t.amount > 0 && INCOME_RE.test(t.rawDescription)) known.set(t.merchantKey, { c: 'income', src: 'rule' });
     else unknown.push({ key: t.merchantKey, dir: t.amount < 0 ? 'out' : 'in' });
   }
 

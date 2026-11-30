@@ -46,18 +46,21 @@ describe('aggregate', () => {
 describe('findSubscriptions', () => {
   it('detects monthly charges with stable amounts', () => {
     const s = findSubscriptions([
-      tx('2026-08-08', -649, 'netflix'), tx('2026-09-08', -649, 'netflix'), tx('2026-10-08', -649, 'netflix'),
-      tx('2026-08-12', -119, 'spotify'), tx('2026-09-12', -125, 'spotify'),
+      tx('2026-08-08', -649, 'netflix', 'subscriptions'), tx('2026-09-08', -649, 'netflix', 'subscriptions'), tx('2026-10-08', -649, 'netflix', 'subscriptions'),
+      tx('2026-08-12', -119, 'spotify', 'subscriptions'), tx('2026-09-12', -125, 'spotify', 'subscriptions'),
     ]);
     expect(s).toEqual({ count: 2, monthlyTotal: 649 + 122 });
   });
   it('ignores irregular gaps, varying amounts and single charges', () => {
     const s = findSubscriptions([
-      tx('2026-08-01', -500, 'groceries'), tx('2026-08-09', -480, 'groceries'), // gap 8 days
-      tx('2026-08-03', -100, 'fuel'), tx('2026-09-03', -200, 'fuel'),           // amount varies
+      tx('2026-08-01', -500, 'groceries', 'subscriptions'), tx('2026-08-09', -480, 'groceries', 'subscriptions'), // gap 8 days
+      tx('2026-08-03', -100, 'fuel', 'subscriptions'), tx('2026-09-03', -200, 'fuel', 'subscriptions'),           // amount varies
       tx('2026-08-03', -99, 'once'),
     ]);
     expect(s).toEqual({ count: 0, monthlyTotal: 0 });
+  });
+  it('ignores uncategorized recurring charges', () => {
+    expect(findSubscriptions([tx('2026-08-05', -900, 'gym'), tx('2026-09-05', -900, 'gym')]).count).toBe(0);
   });
   it('does not count rent, bills or savings as subscriptions', () => {
     const s = findSubscriptions([
