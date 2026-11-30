@@ -72,7 +72,7 @@ Measured with the eval on [`/smoke.html`](https://hybrid-ai-hackathon-61738.web.
 | Setup | Merchant accuracy | Cloud calls during categorization |
 | --- | --- | --- |
 | Rules only (no on-device model) | 25.5% (rules themselves 24/24 correct; 70 merchants left for Nano) | 0 |
-| Rules + Gemini Nano on-device | _pending: measured on a machine with the model_ | 0 |
+| **Rules + Gemini Nano on-device** | **88.3%** overall (83/94); Nano alone 83.6% (56/67); 21.9 s for all 428 rows | **0** |
 
 ## Other Firebase products
 

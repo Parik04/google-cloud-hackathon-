@@ -1,7 +1,7 @@
 # Devpost submission text: Artha
 
 > Paste each section into the Devpost form. Replace every **[FILL]** before submitting
-> (Nano accuracy from Rohan's laptop, video link).
+> (video link).
 
 **Project name:** Artha
 
@@ -73,8 +73,8 @@ Every model call goes through one wrapper, and each step picks its inference mod
 
 ## Accomplishments that we're proud of
 
-- **[FILL]%** of merchants categorized correctly on-device across three synthetic statements (90 hand-labelled
-  merchants), with **0 cloud calls**, measured by a built-in eval.
+- **88.3%** of merchants categorized correctly (rules + Gemini Nano on-device) across three synthetic statements
+  (428 transactions, 94 merchants), in **22 seconds**, with **0 cloud calls**, measured by a built-in eval.
 - A **privacy test** in CI: for each sample statement it builds the payload and both cloud prompts and asserts that no
   merchant, name, description, date or transaction id appears anywhere, and that every amount is rounded.
 - The whole flow works offline up to the moment you ask for a plan.

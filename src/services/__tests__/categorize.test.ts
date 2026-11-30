@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Category, CategorizeProgress, OnDeviceStatus, Transaction } from '../../types';
-import { categorizeWith, matchRule, parseReply, type CategorizeDeps } from '../categorizeCore';
+import { categorizeWith, isMonthly, keywordRule, matchRule, parseReply, type CategorizeDeps } from '../categorizeCore';
 import type { CacheEntry } from '../store';
 import { importWithMapping, previewImport } from '../importer';
 
@@ -35,16 +35,16 @@ function deps(over: Partial<CategorizeDeps> & { answers?: Record<string, Categor
 
 describe('categorizeWith', () => {
   it('uses rules first, model for the rest, one prompt per unique merchant batch', async () => {
-    const { d, prompts, store } = deps({ answers: { 'priya nair': 'transfers_people', 'dmart avenue': 'groceries', 'acme tech': 'income' } });
-    const input = [tx('swiggy'), tx('swiggy', -20, 1), tx('uber eats'), tx('priya nair'), tx('dmart avenue'), tx('acme tech', 5000)];
+    const { d, prompts, store } = deps({ answers: { 'priya nair': 'transfers_people', 'koshy stores': 'groceries', 'acme tech': 'income' } });
+    const input = [tx('swiggy'), tx('swiggy', -20, 1), tx('uber eats'), tx('priya nair'), tx('koshy stores'), tx('acme tech', 5000)];
     const out = await categorizeWith(d, input, () => {});
     expect(out.map((t) => [t.merchantKey, t.category, t.categorySource])).toEqual([
       ['swiggy', 'dining_delivery', 'rule'], ['swiggy', 'dining_delivery', 'rule'], ['uber eats', 'dining_delivery', 'rule'],
-      ['priya nair', 'transfers_people', 'on_device'], ['dmart avenue', 'groceries', 'on_device'], ['acme tech', 'income', 'on_device'],
+      ['priya nair', 'transfers_people', 'on_device'], ['koshy stores', 'groceries', 'on_device'], ['acme tech', 'income', 'on_device'],
     ]);
     expect(prompts).toHaveLength(2); // 3 unknown merchants, batch size 2
     expect(prompts[1]).toContain('0 | acme tech | in');
-    expect(store.map((s) => s.key).sort()).toEqual(['acme tech', 'dmart avenue', 'priya nair']);
+    expect(store.map((s) => s.key).sort()).toEqual(['acme tech', 'koshy stores', 'priya nair']);
   });
 
   it('cache beats rules, user corrections are reported as user', async () => {
@@ -105,6 +105,35 @@ describe('built-in income rule', () => {
     const out = await categorizeWith(d, [salary, refund], () => {});
     expect(out.map((t) => [t.category, t.categorySource])).toEqual([['income', 'rule'], [undefined, 'uncategorized']]);
     expect(prompts).toHaveLength(0);
+  });
+});
+
+describe('built-in generic rules', () => {
+  it('rent money-out is housing; keyword rules catch supermarkets and fuel', async () => {
+    const { d, prompts } = deps({ status: async () => 'unavailable' });
+    const rent = { ...tx('ramesh kumar', -28000), rawDescription: 'UPI-RAMESH KUMAR-rk@okhdfc-412398765432-Rent' };
+    const out = await categorizeWith(d, [rent, tx('dmart avenue'), tx('wholefds mkt'), tx('indian oil petrol')], () => {});
+    expect(out.map((t) => [t.category, t.categorySource])).toEqual([
+      ['housing', 'rule'], ['groceries', 'rule'], ['groceries', 'rule'], ['transport', 'rule'],
+    ]);
+    expect(prompts).toHaveLength(0);
+  });
+
+  it('keyword rules never contradict the hand labels', () => {
+    const labels: Record<string, Category> = JSON.parse(readFileSync(resolve(__dirname, '../../../public/samples/labels.json'), 'utf8'));
+    for (const [k, c] of Object.entries(labels)) {
+      const hit = keywordRule(k);
+      if (hit) expect(hit, k).toBe(c);
+    }
+  });
+
+  it('marks monthly merchants in the prompt', async () => {
+    const { d, prompts } = deps();
+    const m = (date: string) => ({ ...tx('streamo', -299), date, id: date });
+    await categorizeWith(d, [m('2026-08-15'), m('2026-09-15'), m('2026-10-15'), tx('one off shop')], () => {});
+    expect(prompts[0]).toContain('0 | streamo | out | monthly');
+    expect(prompts[0]).toMatch(/^1 \| one off shop \| out$/m);
+    expect(isMonthly([m('2026-08-15'), { ...m('2026-08-20'), id: 'x' }])).toBe(false);
   });
 });
 

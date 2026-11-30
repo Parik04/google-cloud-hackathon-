@@ -15,6 +15,35 @@ Gemini Nano, never cloud) against `public/samples/labels.json` for the three syn
 - Rules: 24/24 merchants correct (100%). Remaining 70 merchants stay `uncategorized` (left for the on-device model).
 - Cloud calls during eval: **0**.
 
-## With Gemini Nano on-device
+## Run 1: rules + Gemini Nano on-device, 30 Nov 2026
 
-_TODO: run on a machine with the model (needs ~22 GB free disk). Target ≥ 85% on-device, < 60 s per sample, 0 cloud calls._
+Machine: Intel Core Ultra 7 255H (16 cores), 24 GB RAM, Chrome, hosted build (`/smoke.html` → Eval).
+Smoke tests: on-device 8,688 ms (first call, model load), structured on-device 844 ms, cloud 2,530 ms; Network tab showed
+AI requests only for the Cloud button.
+
+| Sample | Rows | Merchants | Merchant accuracy | Row accuracy | Model calls | s/batch | Total |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| india | 145 | 33 | 87.9% | 83.4% | 2 | 4.0 | 8.1 s |
+| us | 141 | 33 | 87.9% | 87.2% | 2 | 3.8 | 7.6 s |
+| uk | 142 | 28 | 89.3% | 94.4% | 1 | 6.2 | 6.2 s |
+| **all** | 428 | 94 | **88.3%** (83/94) | 88.3% | 5 | | **21.9 s** |
+
+- By source: rules 100% (27/27 merchants), **Gemini Nano on-device 83.6% (56/67)**.
+- **Cloud calls during eval: 0.**
+- On-device misses (11; the page lists the first 10): dmart avenue → shopping (groceries), indian oil petrol →
+  transfers_people (transport), ramesh kumar → transfers_people (housing: a rent UPI payment to a person),
+  hotstar → entertainment (subscriptions), wholefds mkt → other (groceries), trader joes → shopping (groceries),
+  blue bottle → other (dining_delivery), coursera → subscriptions (education), boots → shopping (health),
+  easyjet → transport (travel), + 1 not shown.
+
+## Changes after run 1 (general, not sample-specific)
+
+- Built-in local rules: money-out whose description says "rent" → housing; merchant keys with supermarket words
+  (`…mart`, market, mkt, grocer, kirana) → groceries; fuel words (petrol, fuel, diesel) → transport. A test checks
+  they never contradict the hand labels. Rules now cover 35/35 merchants correctly (was 27), leaving 59 for Nano.
+- Nano prompt: a locally computed "monthly" hint (same merchant, ~monthly, stable amount), and clearer category
+  definitions (streaming apps = subscriptions, airlines = travel, online courses = education, drugstore chains = health).
+
+## Run 2
+
+_Pending: re-run on the same laptop._

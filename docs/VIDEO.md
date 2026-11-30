@@ -19,7 +19,7 @@ Before recording, have ready: the live URL, the repo URL, and the architecture s
 | 1:15–1:35 | "Your money, in focus.": category breakdown; **Transactions** tab, change one merchant's category, show the confirmation | "It learns from my corrections, and those stay on this device too." Turn Wi-Fi back on. |
 | 1:35–2:00 | "What's your next goal?": Emergency fund, ₹1,00,000, 6 months → "Your data. Your decision.": the two columns, then **View exact data to be shared** | "Only now do we use the cloud, and this is exactly what it gets: 48 rounded numbers and my goal. Zero merchants, zero names, zero dates." |
 | 2:00–2:25 | **Approve & generate plan** → "Your path forward.": the note "Written by cloud Gemini from your Privacy Receipt only…", then an action card with **Swiggy / Zomato** under "Personalized on your device" | "Cloud Gemini says: cut food delivery. My device knows that means Swiggy and Zomato. The cloud never will." |
-| 2:25–2:50 | Architecture slide (below) | "Firebase AI Logic hybrid inference, chosen per step: on-device only for raw data, cloud only for the plan, prefer on-device for safe insights. [FILL: N]% of merchants categorized correctly on-device. And the same SDK runs on Android next." |
+| 2:25–2:50 | Architecture slide (below) | "Firebase AI Logic hybrid inference, chosen per step: on-device only for raw data, cloud only for the plan, prefer on-device for safe insights. 88% of merchants categorized correctly, with zero cloud calls. And the same SDK runs on Android next." |
 | 2:50–3:00 | Live URL + repo URL on screen | "Try it with our sample statements at hybrid-ai-hackathon-61738.web.app." |
 
 ## Architecture slide (one static frame)
