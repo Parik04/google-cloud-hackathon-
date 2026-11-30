@@ -13,10 +13,10 @@ import './CategorizationPage.css'
 
 const simulated = import.meta.env.VITE_USE_MOCK !== 'false'
 const emptyFeed: Transaction[] = []
-// The spiral's rotation and convergence follow the displayed progress. Real categorization can finish in
-// milliseconds (rules + cache), so the display eases toward the real progress over at least this long. It never shows
-// more than has actually been processed, and the AI work itself is never delayed.
-const MIN_VISIBLE_MS = 3000
+// The spiral turns and converges smoothly on a fixed ~2 s timeline, then holds near the end while Nano is still working.
+// The percentage and counts only ever show what has really been processed, and the AI work itself is never delayed.
+const MIN_VISIBLE_MS = 2000
+const HOLD_AT = 0.95
 const PACE_TICK_MS = 100
 const FEED_STEPS = 10
 const prefersReducedMotion = () =>
@@ -107,6 +107,7 @@ function CategorizationScreen({ statement }: { statement: StatementResult }) {
 
   const done = shownComplete ? total : Math.floor(shownFraction * total)
   const percentage = shownComplete ? 100 : Math.floor(shownFraction * 100)
+  const visualProgress = shownComplete ? 1 : Math.min(pace, complete ? 1 : HOLD_AT)
   // Reveal the real categorized rows in processing order, in ~10 readable steps (like the original batch rhythm),
   // never ahead of what has actually been categorized.
   const feed = observed?.feed
@@ -139,7 +140,7 @@ function CategorizationScreen({ statement }: { statement: StatementResult }) {
     >
       <div className="statement-import__panel statement-review__panel categorization__panel">
         <section className="categorization__progress" aria-label="Categorization progress">
-          <GlassPetalProgress percentage={percentage} complete={shownComplete} settled={settled} onSettled={settle} />
+          <GlassPetalProgress percentage={percentage} visualProgress={visualProgress} complete={shownComplete} settled={settled} onSettled={settle} />
           <p className="categorization__count financial-data">{done} of {total} transactions processed</p>
           {!simulated && observed && (
             <p className="categorization__status text-muted" data-cloud-calls={observed.cloudCalls ?? 0}>

@@ -3,12 +3,14 @@ import type { CSSProperties } from 'react'
 
 type Props = {
   percentage: number
+  /** Optional 0..1 position of the spiral itself (defaults to percentage / 100). */
+  visualProgress?: number
   complete: boolean
   settled: boolean
   onSettled: () => void
 }
 
-export function GlassPetalProgress({ percentage, complete, settled, onSettled }: Props) {
+export function GlassPetalProgress({ percentage, visualProgress, complete, settled, onSettled }: Props) {
   const gradient = useId()
   const tick = useRef<SVGPathElement>(null)
   const celebrating = complete && !settled
@@ -28,7 +30,7 @@ export function GlassPetalProgress({ percentage, complete, settled, onSettled }:
       data-complete={complete}
       data-celebrating={celebrating}
       data-settled={settled}
-      style={{ '--petal-progress': complete ? 1 : percentage * 0.0092 } as CSSProperties}
+      style={{ '--petal-progress': complete ? 1 : (visualProgress ?? percentage / 100) * 0.92 } as CSSProperties}
       role="progressbar"
       aria-label="Transactions processed"
       aria-valuemin={0}

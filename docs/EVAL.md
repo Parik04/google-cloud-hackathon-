@@ -44,6 +44,21 @@ AI requests only for the Cloud button.
 - Nano prompt: a locally computed "monthly" hint (same merchant, ~monthly, stable amount), and clearer category
   definitions (streaming apps = subscriptions, airlines = travel, online courses = education, drugstore chains = health).
 
-## Run 2
+## Run 2: after the changes above, same laptop, 30 Nov 2026
 
-_Pending: re-run on the same laptop._
+| Sample | Rows | Merchants | Merchant accuracy | Row accuracy | Model calls | s/batch | Total |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| india | 145 | 33 | 87.9% | 91.0% | 1 | 12.9 | 12.9 s |
+| us | 141 | 33 | 93.9% | 92.9% | 2 | 4.4 | 8.8 s |
+| uk | 142 | 28 | 89.3% | 89.4% | 1 | 5.3 | 5.3 s |
+| **all** | 428 | 94 | **90.4%** (85/94) | **91.1%** | 4 | | **27.0 s** |
+
+- By source: rules 100% (35/35 merchants), **Gemini Nano on-device 84.7% (50/59)**.
+- **Cloud calls during eval: 0.**
+- On-device misses (9): airtel → transport (utilities_bills), ola cabs → fees_interest (transport), annual fee gst →
+  utilities_bills (fees_interest), bescom → subscriptions (utilities_bills), trader joes → shopping (groceries),
+  maria garcia → income (transfers_people), trainline → travel (transport), boots → shopping (health),
+  tom baker → dining_delivery (transfers_people).
+- Also on this build: 2,000-transaction statement categorized fully on-device (1,109 rows by Gemini Nano), 0 cloud calls.
+
+**Headline numbers used in README / Devpost / video: run 2.**
