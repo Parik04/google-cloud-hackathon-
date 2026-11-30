@@ -9,7 +9,7 @@
 
 **Platform:** Web (Chrome)
 
-**Image gallery (upload in this order):** `docs/images/architecture.svg` (export as PNG if Devpost rejects SVG),
+**Image gallery (upload in this order):** `docs/images/architecture.svg` (if Devpost rejects SVG: open it on GitHub and take a screenshot, Cmd+Shift+4),
 `docs/images/privacy-receipt.jpg`, `docs/images/plan-personalized.jpg`, plus Rohan's categorization screenshot (Nano running,
 mid-spiral) and dashboard screenshot. Thumbnail: the categorization screenshot.
 
