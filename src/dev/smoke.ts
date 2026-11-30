@@ -4,7 +4,8 @@ import { previewImport, importWithMapping } from '../services/importer';
 import { defaultDeps } from '../services/categorize';
 import { categorizeWith } from '../services/categorizeCore';
 import { db } from '../services/store';
-import type { Category } from '../types';
+import type { Category, Goal, Transaction } from '../types';
+import { realApi } from '../services/real';
 import { onDeviceStatus, startDownload, generate, getCloudCalls, type Where } from '../services/ai';
 
 const root = document.getElementById('app')!;
@@ -174,3 +175,79 @@ evalBtn.onclick = async () => {
   evalBtn.disabled = false;
 };
 evalSec.append(evalBtn, evalOut);
+
+// --- Plan: full pipeline on a sample ---
+const planSec = section('Plan (full pipeline)');
+const planOut = el('pre', {}, '—');
+const sampleSel = document.createElement('select');
+for (const n of ['india', 'us', 'uk']) sampleSel.append(new Option(`${n}.csv`, n));
+const useLabels = document.createElement('input');
+useLabels.type = 'checkbox';
+useLabels.checked = true;
+const labelRow = document.createElement('label');
+labelRow.append(useLabels, ' use labels.json for categories (skip model; for machines without Nano)');
+const planBtn = el('button', { textContent: 'Run plan' });
+const insBtn = el('button', { textContent: 'Insights only' });
+const loadSample = async () => {
+  const name = sampleSel.value;
+  const text = await fetch(`/samples/${name}.csv`).then((r) => r.text());
+  const file = new File([text], `${name}.csv`);
+  const preview = await realApi.previewImport(file);
+  let txns: Transaction[] = await realApi.importWithMapping(file, preview.mapping);
+  if (useLabels.checked) {
+    const labels: Record<string, Category> = await fetch('/samples/labels.json').then((r) => r.json());
+    txns = txns.map((t) => ({ ...t, category: labels[t.merchantKey], categorySource: 'cache' as const }));
+  } else {
+    txns = await realApi.categorize(txns, () => {});
+  }
+  return txns;
+};
+planBtn.onclick = async () => {
+  planBtn.disabled = true;
+  planOut.className = '';
+  const lines: string[] = [];
+  const log = (l: string) => { lines.push(l); planOut.textContent = lines.join('\n'); };
+  try {
+    const txns = await loadSample();
+    const agg = realApi.aggregate(txns);
+    const avgIncome = agg.income.reduce((a, b) => a + b, 0) / Math.max(1, agg.months.length);
+    const goal: Goal = { kind: 'emergency_fund', targetAmount: Math.round(avgIncome * 2), targetDate: '2027-06-30' };
+    const payload = realApi.buildPayload(agg, goal, 'en');
+    log(`PRIVACY RECEIPT (the only thing sent to the cloud), ${JSON.stringify(payload).length} chars:`);
+    log(JSON.stringify(payload, null, 2));
+    const cloudBefore = getCloudCalls();
+    const t0 = performance.now();
+    const { plan, source } = await realApi.generatePlan(payload);
+    log('');
+    log(`PLAN (source: ${source}, ${Math.round(performance.now() - t0)} ms, cloud calls +${getCloudCalls() - cloudBefore}):`);
+    log(JSON.stringify(plan, null, 2));
+    log('');
+    log('PERSONALIZED LOCALLY (never sent):');
+    for (const a of realApi.personalize(plan, txns)) {
+      log(`  [${a.category}] ${a.title}: save ${a.monthlySaving}/mo (${a.difficulty})`);
+      log(`     where: ${a.topMerchants.map((m) => `${m.displayName} ~${m.monthlyAverage}/mo`).join(', ') || '—'}`);
+    }
+    planOut.className = 'ok';
+  } catch (e) {
+    planOut.className = 'err';
+    log(`ERROR: ${String(e)}`);
+  }
+  planBtn.disabled = false;
+  refreshStatus();
+};
+insBtn.onclick = async () => {
+  insBtn.disabled = true;
+  try {
+    const agg = realApi.aggregate(await loadSample());
+    const t0 = performance.now();
+    const ins = await realApi.insights(agg);
+    planOut.className = 'ok';
+    planOut.textContent = `INSIGHTS (${Math.round(performance.now() - t0)} ms):\n` + ins.map((i) => `  [${i.source}] ${i.text}`).join('\n');
+  } catch (e) {
+    planOut.className = 'err';
+    planOut.textContent = `ERROR: ${String(e)}`;
+  }
+  insBtn.disabled = false;
+  refreshStatus();
+};
+planSec.append(sampleSel, ' ', labelRow, el('div', {}, planBtn, insBtn), planOut);
